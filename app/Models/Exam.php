@@ -22,7 +22,7 @@ class Exam extends Model
     public const CATEGORY_SUGGESTIONS = ['Best Mekanik', 'Best GL', 'Pre-test', 'Post-test', 'Kompetisi', 'Sertifikasi', 'Evaluasi berkala'];
 
     public const STATES = [
-        'draft' => ['label' => 'Draf', 'chip' => 'chip bg-white/10 text-mist', 'icon' => 'ri-draft-line'],
+        'draft' => ['label' => 'Draf', 'chip' => 'chip bg-fg/10 text-mist', 'icon' => 'ri-draft-line'],
         'scheduled' => ['label' => 'Terjadwal', 'chip' => 'chip chip-terjadwal', 'icon' => 'ri-calendar-schedule-line'],
         'open' => ['label' => 'Berlangsung', 'chip' => 'chip chip-tayang', 'icon' => 'ri-broadcast-line'],
         'closed' => ['label' => 'Selesai', 'chip' => 'chip chip-berakhir', 'icon' => 'ri-flag-2-line'],

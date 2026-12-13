@@ -22,7 +22,7 @@
             <div x-show="bubble" x-cloak x-transition.origin.bottom.right @click="show()"
                  class="mb-4 max-w-[230px] cursor-pointer rounded-2xl rounded-br-md border border-neon/25 bg-bench/95 px-3.5 py-2.5 text-[13px] leading-snug text-ink shadow-xl shadow-black/40 backdrop-blur-md" x-text="bubble"></div>
             <button type="button" @click="show()" aria-label="Chat dengan Mentari"
-                    class="relative grid h-[68px] w-[68px] place-items-center rounded-full border border-neon/40 bg-gradient-to-b from-ridge to-pit shadow-[0_0_34px_rgba(61,255,142,.3)] transition hover:scale-105 active:scale-95">
+                    class="relative grid h-[68px] w-[68px] place-items-center rounded-full border border-neon/40 bg-gradient-to-b from-ridge to-pit shadow-[0_0_34px_color-mix(in_oklab,var(--c-neon)_30%,transparent)] transition hover:scale-105 active:scale-95">
                 <x-mentari :size="54" label="Mentari" class="-mt-1.5" />
             </button>
         </div>
@@ -40,14 +40,14 @@
                      x-transition:enter="transition duration-300 ease-out" x-transition:enter-start="translate-y-10 opacity-0" x-transition:enter-end="translate-y-0 opacity-100"
                      x-transition:leave="transition duration-150" x-transition:leave-end="translate-y-8 opacity-0"
                      role="dialog" aria-label="Chat dengan Mentari"
-                     class="absolute inset-x-0 bottom-0 flex h-[86svh] max-h-[720px] flex-col overflow-hidden rounded-t-[30px] border border-white/10 bg-bench/95 shadow-2xl shadow-black/60 backdrop-blur-xl sm:relative sm:h-[640px] sm:w-[420px] sm:rounded-[30px]">
+                     class="absolute inset-x-0 bottom-0 flex h-[86svh] max-h-[720px] flex-col overflow-hidden rounded-t-[30px] border border-fg/10 bg-bench/95 shadow-2xl shadow-black/60 backdrop-blur-xl sm:relative sm:h-[640px] sm:w-[420px] sm:rounded-[30px]">
                 <x-contour class="absolute -top-6 right-0 h-48 w-full opacity-40" />
-                <header class="relative flex items-center gap-3 border-b border-white/[0.06] px-4 pt-4 pb-3">
+                <header class="relative flex items-center gap-3 border-b border-fg/[0.06] px-4 pt-4 pb-3">
                     <span class="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-b from-ridge to-pit ring-1 ring-neon/30"><x-mentari :size="46" label="Mentari" /></span>
                     <div class="min-w-0 grow">
                         <div class="font-display text-lg font-semibold">Mentari</div>
                         <div class="flex items-center gap-1.5 text-xs text-mist">
-                            <span class="h-1.5 w-1.5 rounded-full bg-neon shadow-[0_0_8px_var(--color-neon)]"></span>
+                            <span class="h-1.5 w-1.5 rounded-full bg-neon shadow-[0_0_8px_var(--c-neon)]"></span>
                             <span>{{ config('services.mentari.endpoint') || app(\App\Services\Mentari\Ai\Providers::class)->enabled() ? 'Asisten AI Plant ASTO' : 'Asisten Plant ASTO' }}</span>
                         </div>
                     </div>
@@ -59,8 +59,8 @@
                     <template x-for="(m, i) in messages" :key="i">
                         <div :class="m.role === 'user' ? 'flex justify-end' : 'flex'">
                             <div :class="m.role === 'user'
-                                    ? 'max-w-[82%] rounded-2xl rounded-br-md bg-neon px-3.5 py-2.5 text-[15px] text-[#04170d]'
-                                    : ((m.cards || []).length ? 'w-full' : 'max-w-[88%]') + ' rounded-2xl rounded-bl-md border border-white/[0.07] bg-white/[0.04] px-3.5 py-2.5 text-[15px] leading-relaxed text-ink'">
+                                    ? 'max-w-[82%] rounded-2xl rounded-br-md bg-neon px-3.5 py-2.5 text-[15px] text-on-neon'
+                                    : ((m.cards || []).length ? 'w-full' : 'max-w-[88%]') + ' rounded-2xl rounded-bl-md border border-fg/[0.07] bg-fg/[0.04] px-3.5 py-2.5 text-[15px] leading-relaxed text-ink'">
                                 <p class="whitespace-pre-line" x-text="m.text"></p>
 
                                 {{-- Kartu: orang, angka, daftar --}}
@@ -69,7 +69,7 @@
                                         <template x-if="card.type === 'person'">
                                             <div class="overflow-hidden rounded-2xl border border-neon/20 bg-gradient-to-br from-ridge to-pit">
                                                 <div class="flex items-center gap-3 p-3">
-                                                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-neon font-display text-sm font-bold text-[#04170d]" x-text="card.initials"></span>
+                                                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-neon font-display text-sm font-bold text-on-neon" x-text="card.initials"></span>
                                                     <div class="min-w-0 grow leading-tight">
                                                         <p class="truncate font-semibold" x-text="card.name"></p>
                                                         <p class="font-display text-[13px] text-neon-soft">
@@ -78,29 +78,29 @@
                                                         </p>
                                                     </div>
                                                     <span x-show="card.status" class="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                                                          :class="{ 'bg-neon/15 text-neon': card.status === 'aktif', 'bg-white/10 text-mist': card.status === 'belum', 'bg-alarm/15 text-red-300': card.status === 'nonaktif' }"
+                                                          :class="{ 'bg-neon/15 text-neon': card.status === 'aktif', 'bg-fg/10 text-mist': card.status === 'belum', 'bg-alarm/15 text-alarm-soft': card.status === 'nonaktif' }"
                                                           x-text="{ aktif: 'Aktif', belum: 'Belum aktivasi', nonaktif: 'Nonaktif' }[card.status]"></span>
                                                 </div>
-                                                <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-white/[0.06] px-3 py-2.5 text-[13px]">
+                                                <dl class="grid grid-cols-2 gap-x-3 gap-y-2 border-t border-fg/[0.06] px-3 py-2.5 text-[13px]">
                                                     <template x-for="f in [...(card.fields || []), ...(card.admin || [])]" :key="f.label">
                                                         <div class="min-w-0"><dt class="text-[11px] text-mist" x-text="f.label"></dt><dd class="truncate font-medium" x-text="f.value"></dd></div>
                                                     </template>
                                                 </dl>
                                                 <template x-if="card.lms">
-                                                    <div class="grid grid-cols-3 border-t border-white/[0.06] text-center">
+                                                    <div class="grid grid-cols-3 border-t border-fg/[0.06] text-center">
                                                         <div class="py-2"><p class="font-display text-lg font-bold text-neon" x-text="card.lms.points"></p><p class="text-[11px] text-mist">Poin</p></div>
-                                                        <div class="border-x border-white/[0.06] py-2"><p class="font-display text-lg font-bold" x-text="card.lms.trainings"></p><p class="text-[11px] text-mist">Training</p></div>
+                                                        <div class="border-x border-fg/[0.06] py-2"><p class="font-display text-lg font-bold" x-text="card.lms.trainings"></p><p class="text-[11px] text-mist">Training</p></div>
                                                         <div class="py-2"><p class="font-display text-lg font-bold" x-text="card.lms.certificates"></p><p class="text-[11px] text-mist">Sertifikat</p></div>
                                                     </div>
                                                 </template>
                                             </div>
                                         </template>
                                         <template x-if="card.type === 'stats'">
-                                            <div class="rounded-2xl border border-white/[0.07] bg-pit/60 p-3">
+                                            <div class="rounded-2xl border border-fg/[0.07] bg-pit/60 p-3">
                                                 <p x-show="card.title" class="mb-2 text-[12px] font-semibold text-fog" x-text="card.title"></p>
                                                 <div class="grid gap-2" :class="card.items.length > 3 ? 'grid-cols-2' : 'grid-cols-3'">
                                                     <template x-for="it in card.items" :key="it.label">
-                                                        <div class="rounded-xl bg-white/[0.04] px-2 py-2 text-center">
+                                                        <div class="rounded-xl bg-fg/[0.04] px-2 py-2 text-center">
                                                             <p class="font-display text-xl font-bold text-neon" x-text="Number(it.value).toLocaleString('id-ID')"></p>
                                                             <p class="text-[11px] leading-tight text-mist" x-text="it.label"></p>
                                                         </div>
@@ -109,13 +109,13 @@
                                             </div>
                                         </template>
                                         <template x-if="card.type === 'list'">
-                                            <div class="overflow-hidden rounded-2xl border border-white/[0.07] bg-pit/60">
-                                                <p x-show="card.title" class="border-b border-white/[0.06] px-3 py-2 text-[12px] font-semibold text-fog" x-text="card.title"></p>
+                                            <div class="overflow-hidden rounded-2xl border border-fg/[0.07] bg-pit/60">
+                                                <p x-show="card.title" class="border-b border-fg/[0.06] px-3 py-2 text-[12px] font-semibold text-fog" x-text="card.title"></p>
                                                 <template x-for="(it, ii) in card.items" :key="ii">
                                                     <button type="button" @click="it.ask && send(it.ask)" :disabled="!it.ask"
-                                                            class="flex w-full items-center gap-2 border-b border-white/[0.04] px-3 py-2 text-left last:border-0 enabled:hover:bg-white/[0.04]">
+                                                            class="flex w-full items-center gap-2 border-b border-fg/[0.04] px-3 py-2 text-left last:border-0 enabled:hover:bg-fg/[0.04]">
                                                         <span class="min-w-0 grow">
-                                                            <span class="block truncate text-[14px] font-medium" :class="{ 'text-red-300': it.tone === 'alarm', 'text-hivis': it.tone === 'warn' }" x-text="it.title"></span>
+                                                            <span class="block truncate text-[14px] font-medium" :class="{ 'text-alarm-soft': it.tone === 'alarm', 'text-hivis': it.tone === 'warn' }" x-text="it.title"></span>
                                                             <span x-show="it.subtitle" class="block truncate text-[12px] text-mist" x-text="it.subtitle"></span>
                                                         </span>
                                                         <span x-show="it.meta" class="shrink-0 font-display text-[12px] text-fog" x-text="it.meta"></span>
@@ -136,8 +136,8 @@
                                         <template x-if="m.log_id && {{ $viewer ? 'true' : 'false' }}">
                                             <span class="flex items-center gap-0.5 whitespace-nowrap">
                                                 <span x-show="m.rated === true || m.rated === false" class="mr-1" x-text="m.rated ? 'Terima kasih!' : 'Dicatat untuk admin'"></span>
-                                                <button type="button" @click="rate(m, true)" :disabled="m.rated === true || m.rated === false" class="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/[0.06] disabled:hover:bg-transparent" :class="m.rated === true ? 'text-neon' : (m.rated === false ? 'opacity-30' : '')" aria-label="Jawaban membantu"><i :class="m.rated === true ? 'ri-thumb-up-fill' : 'ri-thumb-up-line'" class="text-base"></i></button>
-                                                <button type="button" @click="rate(m, false)" :disabled="m.rated === true || m.rated === false" class="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-white/[0.06] disabled:hover:bg-transparent" :class="m.rated === false ? 'text-hivis' : (m.rated === true ? 'opacity-30' : '')" aria-label="Jawaban kurang membantu"><i :class="m.rated === false ? 'ri-thumb-down-fill' : 'ri-thumb-down-line'" class="text-base"></i></button>
+                                                <button type="button" @click="rate(m, true)" :disabled="m.rated === true || m.rated === false" class="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-fg/[0.06] disabled:hover:bg-transparent" :class="m.rated === true ? 'text-neon' : (m.rated === false ? 'opacity-30' : '')" aria-label="Jawaban membantu"><i :class="m.rated === true ? 'ri-thumb-up-fill' : 'ri-thumb-up-line'" class="text-base"></i></button>
+                                                <button type="button" @click="rate(m, false)" :disabled="m.rated === true || m.rated === false" class="grid h-8 w-8 place-items-center rounded-lg transition hover:bg-fg/[0.06] disabled:hover:bg-transparent" :class="m.rated === false ? 'text-hivis' : (m.rated === true ? 'opacity-30' : '')" aria-label="Jawaban kurang membantu"><i :class="m.rated === false ? 'ri-thumb-down-fill' : 'ri-thumb-down-line'" class="text-base"></i></button>
                                             </span>
                                         </template>
                                     </div>
@@ -148,13 +148,13 @@
                                         <template x-for="a in m.actions" :key="(a.href || a.ask) + a.label">
                                             <div>
                                                 <template x-if="a.ask">
-                                                    <button type="button" @click="send(a.ask)" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-white/[0.06] px-3 py-2 text-center text-sm font-semibold text-ink ring-1 ring-white/10 hover:bg-white/10">
+                                                    <button type="button" @click="send(a.ask)" class="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-fg/[0.06] px-3 py-2 text-center text-sm font-semibold text-ink ring-1 ring-fg/10 hover:bg-fg/10">
                                                         <i class="ri-question-answer-line text-base text-neon"></i><span x-text="a.label"></span>
                                                     </button>
                                                 </template>
                                                 <template x-if="!a.ask">
                                                     <a :href="a.href" :target="a.external ? '_blank' : null" :rel="a.external ? 'noopener' : null"
-                                                       :class="a.external ? 'bg-neon/15 text-neon-soft ring-1 ring-neon/30' : 'bg-white/[0.06] text-ink ring-1 ring-white/10 hover:bg-white/10'"
+                                                       :class="a.external ? 'bg-neon/15 text-neon-soft ring-1 ring-neon/30' : 'bg-fg/[0.06] text-ink ring-1 ring-fg/10 hover:bg-fg/10'"
                                                        class="flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 py-2 text-center text-sm font-semibold">
                                                         <i :class="a.external ? 'ri-whatsapp-line' : 'ri-external-link-line'" class="text-base"></i>
                                                         <span x-text="a.label"></span>
@@ -167,7 +167,7 @@
                             </div>
                         </div>
                     </template>
-                    <div x-show="typing" x-cloak class="flex w-max items-center gap-2.5 rounded-2xl rounded-bl-md border border-white/[0.07] bg-white/[0.04] px-4 py-3">
+                    <div x-show="typing" x-cloak class="flex w-max items-center gap-2.5 rounded-2xl rounded-bl-md border border-fg/[0.07] bg-fg/[0.04] px-4 py-3">
                         <span class="flex items-center gap-1">
                             <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-neon"></span>
                             <span class="h-1.5 w-1.5 animate-bounce rounded-full bg-neon [animation-delay:.15s]"></span>
@@ -182,10 +182,10 @@
                         <button type="button" @click="send(chip)" class="shrink-0 rounded-full border border-neon/25 bg-neon/[0.06] px-3.5 py-2 text-[13px] text-neon-soft hover:bg-neon/15" x-text="chip"></button>
                     </template>
                 </div>
-                <form @submit.prevent="send()" class="flex items-center gap-2 border-t border-white/[0.06] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
+                <form @submit.prevent="send()" class="flex items-center gap-2 border-t border-fg/[0.06] p-3 pb-[max(.75rem,env(safe-area-inset-bottom))]">
                     <input x-ref="input" x-model="input" type="text" maxlength="1000" :placeholder="placeholder" autocomplete="off" enterkeyhint="send"
-                           class="h-12 grow rounded-2xl border-0 bg-white/[0.05] px-4 text-[15px] text-ink ring-1 ring-white/10 placeholder:text-mist/60 focus:ring-2 focus:ring-neon focus:outline-none">
-                    <button type="submit" :disabled="!input.trim() || typing" class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-neon text-[#04170d] transition disabled:opacity-40" aria-label="Kirim">
+                           class="h-12 grow rounded-2xl border-0 bg-fg/[0.05] px-4 text-[15px] text-ink ring-1 ring-fg/10 placeholder:text-mist/60 focus:ring-2 focus:ring-neon focus:outline-none">
+                    <button type="submit" :disabled="!input.trim() || typing" class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-neon text-on-neon transition disabled:opacity-40" aria-label="Kirim">
                         <i class="ri-send-plane-2-fill text-xl"></i>
                     </button>
                 </form>

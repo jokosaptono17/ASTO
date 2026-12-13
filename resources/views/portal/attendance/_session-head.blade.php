@@ -1,6 +1,6 @@
 {{-- Kepala kartu sesi: jenis, judul, waktu, lokasi --}}
 <div class="flex items-start gap-3">
-    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style="background: color-mix(in oklab, {{ $session->type->color }} 16%, transparent); color: {{ $session->type->color }}">
+    <span class="tint tint-bg grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style="--tint: {{ $session->type->color }}">
         <i class="{{ $session->type->icon }} text-2xl"></i>
     </span>
     <div class="min-w-0 grow">

@@ -104,9 +104,9 @@ document.addEventListener('alpine:init', () => {
         get tone() { return this.minutes >= 360 ? 'fit' : this.minutes >= 300 ? 'coaching' : 'risk'; },
         get status() { return { fit: 'Fit to Work', coaching: 'Coaching Atasan', risk: 'Fatigue Risk' }[this.tone]; },
         get label() { const h = Math.floor(this.minutes / 60), m = this.minutes % 60; return `${h} jam${m ? ` ${m} mnt` : ''}`; },
-        get toneText() { return { fit: 'text-neon', coaching: 'text-hivis', risk: 'text-alarm' }[this.tone]; },
-        get toneBar() { return { fit: 'bg-neon', coaching: 'bg-hivis', risk: 'bg-alarm' }[this.tone]; },
-        get toneChip() { return { fit: 'bg-neon/15 text-neon', coaching: 'bg-hivis/15 text-hivis', risk: 'bg-alarm/15 text-red-300' }[this.tone]; },
+        get toneText() { return { fit: 'text-ok', coaching: 'text-hivis', risk: 'text-alarm' }[this.tone]; },
+        get toneBar() { return { fit: 'bg-ok', coaching: 'bg-hivis', risk: 'bg-alarm' }[this.tone]; },
+        get toneChip() { return { fit: 'bg-ok/15 text-ok', coaching: 'bg-hivis/15 text-hivis', risk: 'bg-alarm/15 text-alarm-soft' }[this.tone]; },
     }));
 
     /* ---------- Live host & layar presentasi ---------- */
@@ -146,7 +146,7 @@ document.addEventListener('alpine:init', () => {
                     if (!this.feed.url) return;
                     QRCode.toCanvas(canvas, this.feed.url, {
                         width: Number(canvas.dataset.size || 280), margin: 1, errorCorrectionLevel: 'M',
-                        color: { dark: '#04170d', light: '#ffffff' },
+                        color: { dark: '#0b1324', light: '#ffffff' },
                     });
                 });
             });
@@ -168,7 +168,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('qrImage', (text, size = 220) => ({
         async init() {
             const QRCode = await loadQRCode();
-            QRCode.toCanvas(this.$refs.canvas, text, { width: size, margin: 1, color: { dark: '#04170d', light: '#ffffff' } });
+            QRCode.toCanvas(this.$refs.canvas, text, { width: size, margin: 1, color: { dark: '#0b1324', light: '#ffffff' } });
         },
     }));
 });

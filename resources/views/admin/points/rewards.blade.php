@@ -10,14 +10,14 @@
                 <div class="relative aspect-[4/3] bg-ridge">
                     @if ($r->imageUrl()) <img src="{{ $r->imageUrl() }}" alt="" class="h-full w-full object-cover transition duration-500 group-hover:scale-105">
                     @else <span class="grid h-full place-items-center text-5xl text-hivis/60"><i class="{{ $r->categoryMeta()['icon'] }}"></i></span> @endif
-                    <span class="absolute top-3 left-3 chip bg-black/60 text-fog backdrop-blur"><i class="{{ $r->categoryMeta()['icon'] }}"></i> {{ $r->categoryMeta()['label'] }}</span>
+                    <span class="absolute top-3 left-3 chip bg-black/60 text-white/90 backdrop-blur"><i class="{{ $r->categoryMeta()['icon'] }}"></i> {{ $r->categoryMeta()['label'] }}</span>
                     @unless ($r->is_active) <span class="absolute top-3 right-3 chip-nonaktif">Nonaktif</span> @endunless
                     @if ($r->stock !== null && $r->stock <= 3 && $r->is_active) <span class="absolute top-3 right-3 chip bg-alarm text-white">{{ $r->stock ? 'Sisa '.$r->stock : 'Habis' }}</span> @endif
                 </div>
                 <div class="p-4">
                     <p class="truncate font-semibold">{{ $r->name }}</p>
                     <p class="mt-1 flex items-center gap-1.5 font-display text-xl font-bold text-hivis"><x-coin :size="18" />{{ number_format($r->cost, 0, ',', '.') }}</p>
-                    <dl class="mt-3 grid grid-cols-3 gap-2 border-t border-white/[0.06] pt-3 text-center text-xs">
+                    <dl class="mt-3 grid grid-cols-3 gap-2 border-t border-fg/[0.06] pt-3 text-center text-xs">
                         <div><dt class="text-mist">Stok</dt><dd class="font-display text-base font-bold">{{ $r->stock ?? '∞' }}</dd></div>
                         <div><dt class="text-mist">Ditukar</dt><dd class="font-display text-base font-bold">{{ $r->taken }}</dd></div>
                         <div><dt class="text-mist">Belum diambil</dt><dd class="font-display text-base font-bold {{ $r->waiting ? 'text-hivis' : '' }}">{{ $r->waiting }}</dd></div>

@@ -17,9 +17,9 @@
                     <label class="label">Format</label>
                     <div class="grid gap-3 sm:grid-cols-3">
                         @foreach (\App\Models\Campaign::FORMATS as $key => $f)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition" :class="format === '{{ $key }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-white/10 hover:border-white/20'">
+                            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition" :class="format === '{{ $key }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-fg/10 hover:border-fg/20'">
                                 <input type="radio" name="format" value="{{ $key }}" x-model="format" class="sr-only">
-                                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-white/[0.05]">
+                                <span class="grid h-12 w-12 shrink-0 place-items-center rounded-lg bg-fg/[0.05]">
                                     <span class="rounded-sm border-2 border-current {{ ['card' => 'h-8 w-6', 'banner' => 'h-4 w-8', 'popup' => 'h-8 w-6 rounded-md shadow-[0_0_0_3px_rgba(255,255,255,.08)]'][$key] }}" :class="format === '{{ $key }}' ? 'text-neon' : 'text-mist'"></span>
                                 </span>
                                 <span class="leading-tight">
@@ -33,7 +33,7 @@
 
                 <div>
                     <label class="label" for="image">Gambar poster {{ $campaign->exists ? '(kosongkan bila tidak diganti)' : '' }}</label>
-                    <label for="image" class="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-4 transition hover:border-neon/50">
+                    <label for="image" class="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-fg/15 bg-fg/[0.02] p-4 transition hover:border-neon/50">
                         <i class="ri-image-add-line text-3xl text-neon"></i>
                         <span class="text-sm">
                             <span class="block font-semibold">Pilih gambar JPG, PNG, atau WebP (maks 8 MB)</span>
@@ -67,7 +67,7 @@
                         @foreach (\App\Models\Campaign::POPUP_FREQUENCIES as $k => $f)
                             <label class="cursor-pointer">
                                 <input type="radio" name="popup_frequency" value="{{ $k }}" @checked(old('popup_frequency', $campaign->popup_frequency ?? 'once') === $k) class="peer sr-only">
-                                <span class="block h-full rounded-2xl border border-white/10 p-3 transition peer-checked:border-neon/60 peer-checked:bg-neon/[0.07]">
+                                <span class="block h-full rounded-2xl border border-fg/10 p-3 transition peer-checked:border-neon/60 peer-checked:bg-neon/[0.07]">
                                     <span class="block text-sm font-semibold">{{ $f['label'] }}</span><span class="text-xs text-mist">{{ $f['hint'] }}</span>
                                 </span>
                             </label>
@@ -79,22 +79,22 @@
                         <label class="label !mb-0" for="popup_seconds">Tombol tutup aktif setelah</label>
                         <span class="font-display text-lg font-bold text-neon"><span x-text="seconds"></span> detik</span>
                     </div>
-                    <input id="popup_seconds" name="popup_seconds" type="range" min="0" max="15" x-model.number="seconds" class="mt-2 w-full accent-[var(--color-neon)]">
+                    <input id="popup_seconds" name="popup_seconds" type="range" min="0" max="15" x-model.number="seconds" class="mt-2 w-full accent-neon">
                     <p class="text-xs text-mist">Karyawan harus melihat pop-up minimal selama ini sebelum bisa menutupnya. 0 = bisa langsung ditutup.</p>
                 </div>
-                <label class="flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition" :class="ack ? 'border-hivis/50 bg-hivis/[0.07]' : 'border-white/10'">
-                    <input type="checkbox" name="popup_ack" value="1" x-model="ack" class="mt-0.5 h-5 w-5 accent-[var(--color-hivis)]">
+                <label class="flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition" :class="ack ? 'border-hivis/50 bg-hivis/[0.07]' : 'border-fg/10'">
+                    <input type="checkbox" name="popup_ack" value="1" x-model="ack" class="mt-0.5 h-5 w-5 accent-[var(--c-hivis)]">
                     <span><span class="block font-semibold">Wajib dibaca</span>
                         <span class="text-sm text-mist">Pop-up hanya bisa ditutup dengan tombol <b class="text-fog">"Saya sudah membaca"</b> dan terus muncul sampai dikonfirmasi. Admin bisa melihat siapa yang belum membaca. Cocok untuk safety alert & info penting.</span></span>
                 </label>
-                <details class="group rounded-2xl border border-white/[0.07] px-4 py-3" @if (old('target_departments', $campaign->target_departments)) open @endif>
+                <details class="group rounded-2xl border border-fg/[0.07] px-4 py-3" @if (old('target_departments', $campaign->target_departments)) open @endif>
                     <summary class="flex cursor-pointer list-none items-center gap-2 text-sm"><i class="ri-group-line text-neon"></i> Tampilkan untuk
                         <span class="text-mist">{{ $campaign->target_departments ? count($campaign->target_departments).' seksi' : 'semua karyawan' }}</span><i class="ri-arrow-down-s-line ml-auto transition group-open:rotate-180"></i></summary>
                     <div class="mt-3 flex flex-wrap gap-1.5">
                         @foreach ($departments as $d)
                             <label class="cursor-pointer">
                                 <input type="checkbox" name="target_departments[]" value="{{ $d }}" @checked(in_array($d, old('target_departments', $campaign->target_departments ?? []), true)) class="peer sr-only">
-                                <span class="inline-flex rounded-full border border-white/10 px-2.5 py-1 text-xs text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">{{ $d }}</span>
+                                <span class="inline-flex rounded-full border border-fg/10 px-2.5 py-1 text-xs text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">{{ $d }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -125,8 +125,8 @@
                     <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $campaign->sort_order ?? 0) }}" class="field">
                     <p class="mt-1 text-xs text-mist">Angka kecil tampil lebih dulu.</p>
                 </div>
-                <label class="flex items-center gap-3 self-center rounded-2xl bg-white/[0.03] p-3.5 text-sm">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $campaign->is_active)) class="h-5 w-5 accent-[var(--color-neon)]">
+                <label class="flex items-center gap-3 self-center rounded-2xl bg-fg/[0.03] p-3.5 text-sm">
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $campaign->is_active)) class="h-5 w-5 accent-neon">
                     <span><span class="block font-semibold">Aktif</span><span class="text-mist">Matikan untuk menyembunyikan tanpa menghapus</span></span>
                 </label>
             </section>
@@ -145,9 +145,9 @@
         <aside class="space-y-4 lg:sticky lg:top-24 lg:self-start">
             <p class="label" x-text="format === 'popup' ? 'Pratinjau pop-up' : 'Pratinjau di beranda'">Pratinjau di beranda</p>
             {{-- Pratinjau pop-up --}}
-            <div x-show="format === 'popup'" x-cloak class="relative overflow-hidden rounded-[34px] border border-white/10 bg-pit p-6 shadow-2xl">
+            <div x-show="format === 'popup'" x-cloak class="relative overflow-hidden rounded-[34px] border border-fg/10 bg-pit p-6 shadow-2xl">
                 <div class="absolute inset-0 bg-black/60"></div>
-                <div class="relative mx-auto w-[86%] overflow-hidden rounded-[22px] border border-neon/30 bg-bench shadow-[0_0_50px_-12px_rgba(61,255,142,.5)]">
+                <div class="relative mx-auto w-[86%] overflow-hidden rounded-[22px] border border-neon/30 bg-bench shadow-[0_0_50px_-12px_color-mix(in_oklab,var(--c-neon)_50%,transparent)]">
                     <div class="relative aspect-[3/4] bg-ridge">
                         <template x-if="preview"><img :src="preview" alt="" class="h-full w-full object-cover"></template>
                         <div x-show="!preview" class="grid h-full place-items-center p-4 text-center text-xs text-mist">Gambar 3:4 akan tampil di sini</div>
@@ -159,10 +159,10 @@
             @if ($campaign->exists && $campaign->isPopup())
                 <a href="{{ route('home', ['pratinjau-popup' => $campaign->id]) }}" target="_blank" class="btn-ghost w-full !min-h-10 text-sm"><i class="ri-eye-line"></i> Coba di beranda</a>
             @endif
-            <div x-show="format !== 'popup'" class="rounded-[34px] border border-white/10 bg-pit p-4 shadow-2xl">
-                <div class="mb-3 h-1.5 w-16 rounded-full bg-white/10 mx-auto"></div>
+            <div x-show="format !== 'popup'" class="rounded-[34px] border border-fg/10 bg-pit p-4 shadow-2xl">
+                <div class="mb-3 h-1.5 w-16 rounded-full bg-fg/10 mx-auto"></div>
                 <p class="mb-2 font-display text-sm font-semibold">{{ \App\Models\Setting::get('campaign_section_title') }}</p>
-                <div :class="format === 'banner' ? 'aspect-[2/1] w-full' : 'aspect-[4/5] w-[62%]'" class="overflow-hidden rounded-[18px] border border-white/10 bg-ridge transition-all">
+                <div :class="format === 'banner' ? 'aspect-[2/1] w-full' : 'aspect-[4/5] w-[62%]'" class="overflow-hidden rounded-[18px] border border-fg/10 bg-ridge transition-all">
                     <template x-if="preview"><img :src="preview" alt="" class="h-full w-full object-cover"></template>
                     <div x-show="!preview" class="grid h-full place-items-center p-4 text-center text-xs text-mist">Gambar akan tampil di sini</div>
                 </div>
@@ -178,7 +178,7 @@
                 <h2 class="font-display text-lg font-semibold">Jangkauan pop-up</h2>
                 <div class="mt-4 flex items-center gap-5">
                     <div class="relative grid h-28 w-28 shrink-0 place-items-center">
-                        <svg viewBox="0 0 36 36" class="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" stroke="{{ $campaign->popup_ack ? '#ffc23d' : '#3dff8e' }}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ 97.4 * (1 - min(1, $done / $base)) }}"/></svg>
+                        <svg viewBox="0 0 36 36" class="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" class="stroke-fg/[0.08]" stroke-width="3.5"/><circle cx="18" cy="18" r="15.5" fill="none" class="{{ $campaign->popup_ack ? 'stroke-hivis' : 'stroke-neon' }}" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="{{ 97.4 * (1 - min(1, $done / $base)) }}"/></svg>
                         <span class="text-center leading-none"><span class="block font-display text-2xl font-bold">{{ round(min(1, $done / $base) * 100) }}%</span><span class="text-[11px] text-mist">{{ $campaign->popup_ack ? 'sudah baca' : 'sudah lihat' }}</span></span>
                     </div>
                     <dl class="grid grow grid-cols-2 gap-3 text-sm">
@@ -194,11 +194,11 @@
                     <h2 class="font-display text-lg font-semibold">{{ $campaign->popup_ack ? 'Belum konfirmasi baca' : 'Belum melihat' }} <span class="text-mist">({{ $stats['pending']->count() }}{{ $stats['pending']->count() >= 200 ? '+' : '' }})</span></h2>
                     @if ($stats['pending']->isNotEmpty()) <button type="button" @click="copy()" class="btn-ghost !min-h-9 text-sm"><i class="ri-whatsapp-line text-neon"></i> Salin untuk WA</button> @endif
                 </div>
-                <ul class="mt-3 max-h-72 divide-y divide-white/[0.05] overflow-y-auto text-sm">
+                <ul class="mt-3 max-h-72 divide-y divide-fg/[0.05] overflow-y-auto text-sm">
                     @forelse ($stats['pending'] as $u)
                         <li class="flex items-center gap-3 py-2"><span class="grow truncate">{{ \Illuminate\Support\Str::title(\Illuminate\Support\Str::lower($u->name)) }}</span><span class="font-display text-xs text-mist">{{ $u->nrp }}</span><span class="w-36 truncate text-right text-xs text-mist">{{ $u->department }}</span></li>
                     @empty
-                        <li class="py-6 text-center text-mist"><i class="ri-checkbox-circle-line text-2xl text-neon"></i><br>Semua sasaran sudah {{ $campaign->popup_ack ? 'membaca' : 'melihat' }}.</li>
+                        <li class="py-6 text-center text-mist"><i class="ri-checkbox-circle-line text-2xl text-ok"></i><br>Semua sasaran sudah {{ $campaign->popup_ack ? 'membaca' : 'melihat' }}.</li>
                     @endforelse
                 </ul>
                 <p class="mt-2 text-xs text-mist">Hanya karyawan yang sudah aktivasi akun.</p>
@@ -207,9 +207,9 @@
     @endif
 
     @if ($campaign->exists)
-        <form method="POST" action="{{ route('admin.campaigns.destroy', $campaign) }}" class="mt-8 border-t border-white/[0.06] pt-5" onsubmit="return confirm('Hapus kampanye ini beserta gambarnya?')">
+        <form method="POST" action="{{ route('admin.campaigns.destroy', $campaign) }}" class="mt-8 border-t border-fg/[0.06] pt-5" onsubmit="return confirm('Hapus kampanye ini beserta gambarnya?')">
             @csrf @method('DELETE')
-            <button class="inline-flex items-center gap-2 text-sm font-semibold text-red-300 hover:text-red-200"><i class="ri-delete-bin-line text-lg"></i> Hapus kampanye</button>
+            <button class="inline-flex items-center gap-2 text-sm font-semibold text-alarm-soft hover:text-alarm-soft"><i class="ri-delete-bin-line text-lg"></i> Hapus kampanye</button>
         </form>
     @endif
 </x-layouts.admin>

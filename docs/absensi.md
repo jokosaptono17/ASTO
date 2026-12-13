@@ -54,7 +54,14 @@ Scan QR → (login NRP bila perlu, langsung kembali) → AstoOne mengecek posisi
 
 Halaman sesi: daftar hadir live (area GPS tiap peserta, filter *Lokasi ?*), belum hadir + *Salin untuk WA*,
 catat manual, tutup/buka lagi, layar TV, ekspor Excel (termasuk area, status lokasi, akurasi, koordinat).
-Rekap: filter periode, kegiatan, seksi, fatigue, terlambat, lokasi belum pasti.
+Rekap (`/admin/absensi/rekap`, PR #17): saringan **langsung berlaku** tanpa menekan tombol atau Enter —
+periode (preset: hari ini, 7 hari, bulan ini, bulan lalu, 90 hari, tahun ini, atau tanggal bebas), cari nama/NRP (NRP boleh berspasi),
+kegiatan, seksi (termasuk "Tanpa seksi"), area, status fatigue, terlambat, lokasi belum pasti, pemateri. Saringan aktif tampil sebagai chip
+yang bisa dihapus satu per satu. Isi halaman:
+- 6 angka utama dengan perbandingan ke periode sebelumnya yang sama panjang (kehadiran, orang, sesi, tepat waktu, fit to work, fatigue risk).
+- Grafik kehadiran per hari / minggu / bulan (otomatis menurut panjang periode), tepat waktu vs terlambat, titik merah = ada fatigue risk.
+- Status fatigue & per kegiatan (klik untuk menyaring), per seksi, "Perlu perhatian" (fatigue risk ≥ 2× atau terlambat ≥ 3×), pemateri teraktif.
+- Detail kehadiran berhalaman; Ekspor Excel mengikuti saringan yang sama.
 
 ## Catatan teknis
 

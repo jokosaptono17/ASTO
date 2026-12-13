@@ -50,8 +50,8 @@
                 </select>
                 <p class="mt-1 text-xs text-mist">Admin SHE: kelola kampanye & pengumuman. Administrator: semua menu.</p>
             </div>
-            <label class="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-3.5 text-sm sm:col-span-2">
-                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active)) class="h-5 w-5 accent-[var(--color-neon)]">
+            <label class="flex items-center gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-sm sm:col-span-2">
+                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active)) class="h-5 w-5 accent-neon">
                 <span><span class="block font-semibold">Aktif</span><span class="text-mist">Matikan untuk karyawan mutasi/resign — tidak bisa masuk lagi</span></span>
             </label>
         </section>
@@ -64,9 +64,9 @@
         </div>
     </form>
     @if ($user->exists && ! $user->is(auth()->user()))
-        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-8 max-w-2xl border-t border-white/[0.06] pt-5" onsubmit="return confirm('Hapus {{ $user->displayName() }}? Riwayat kunjungannya ikut dianonimkan.')">
+        <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="mt-8 max-w-2xl border-t border-fg/[0.06] pt-5" onsubmit="return confirm('Hapus {{ $user->displayName() }}? Riwayat kunjungannya ikut dianonimkan.')">
             @csrf @method('DELETE')
-            <button class="inline-flex items-center gap-2 text-sm font-semibold text-red-300"><i class="ri-delete-bin-line text-lg"></i> Hapus pengguna</button>
+            <button class="inline-flex items-center gap-2 text-sm font-semibold text-alarm-soft"><i class="ri-delete-bin-line text-lg"></i> Hapus pengguna</button>
         </form>
     @endif
 </x-layouts.admin>

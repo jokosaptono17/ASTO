@@ -11,9 +11,9 @@
     @if ($schedule->exists) @method('PUT') @endif
     <div class="grid gap-2 sm:grid-cols-3">
         @foreach ($types as $t)
-            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition" :class="type === '{{ $t->id }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-white/10'">
+            <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border p-2.5 transition" :class="type === '{{ $t->id }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-fg/10'">
                 <input type="radio" name="attendance_type_id" value="{{ $t->id }}" x-model="type" class="sr-only">
-                <i class="{{ $t->icon }} text-lg" style="color: {{ $t->color }}"></i><span class="text-sm font-semibold">{{ $t->name }}</span>
+                <i class="tint {{ $t->icon }} text-lg" style="--tint: {{ $t->color }}"></i><span class="text-sm font-semibold">{{ $t->name }}</span>
             </label>
         @endforeach
     </div>
@@ -36,7 +36,7 @@
             @foreach (\App\Models\AttendanceSchedule::DAYS as $d => $label)
                 <label class="cursor-pointer">
                     <input type="checkbox" name="days[]" value="{{ $d }}" @checked(in_array($d, $days, true)) class="peer sr-only">
-                    <span class="grid h-10 w-12 place-items-center rounded-xl border border-white/10 text-sm font-semibold text-mist transition peer-checked:border-neon/60 peer-checked:bg-neon/15 peer-checked:text-neon">{{ $label }}</span>
+                    <span class="grid h-10 w-12 place-items-center rounded-xl border border-fg/10 text-sm font-semibold text-mist transition peer-checked:border-neon/60 peer-checked:bg-neon/15 peer-checked:text-neon">{{ $label }}</span>
                 </label>
             @endforeach
         </div>
@@ -62,26 +62,26 @@
             @foreach ($areas as $a)
                 <label class="cursor-pointer">
                     <input type="checkbox" name="location_ids[]" value="{{ $a->id }}" @checked(in_array($a->id, $areaIds, true)) class="peer sr-only">
-                    <span class="inline-flex items-center gap-1 rounded-full border border-white/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon"><i class="ri-map-pin-2-line"></i>{{ $a->name }}</span>
+                    <span class="inline-flex items-center gap-1 rounded-full border border-fg/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon"><i class="ri-map-pin-2-line"></i>{{ $a->name }}</span>
                 </label>
             @endforeach
         </div>
         <p class="mt-1 text-xs text-mist">Tidak dicentang = boleh absen dari semua area.</p>
     </div>
-    <details class="group rounded-xl border border-white/[0.07] px-3 py-2">
+    <details class="group rounded-xl border border-fg/[0.07] px-3 py-2">
         <summary class="flex cursor-pointer list-none items-center gap-2 text-sm text-fog"><i class="ri-group-line"></i> Seksi peserta <span class="text-mist">{{ $targets ? count($targets).' seksi' : 'semua karyawan' }}</span><i class="ri-arrow-down-s-line ml-auto transition group-open:rotate-180"></i></summary>
         <p class="mt-2 text-xs text-mist">Dipakai untuk daftar "belum hadir" di halaman live.</p>
         <div class="mt-2 flex flex-wrap gap-1.5 pb-1">
             @foreach ($departments as $d)
                 <label class="cursor-pointer">
                     <input type="checkbox" name="target_departments[]" value="{{ $d }}" @checked(in_array($d, $targets, true)) class="peer sr-only">
-                    <span class="inline-flex rounded-full border border-white/10 px-2.5 py-1 text-xs text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">{{ $d }}</span>
+                    <span class="inline-flex rounded-full border border-fg/10 px-2.5 py-1 text-xs text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">{{ $d }}</span>
                 </label>
             @endforeach
         </div>
     </details>
     <div class="flex flex-wrap items-center gap-3">
-        <label class="flex items-center gap-2 text-sm"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked($schedule->is_active ?? true) class="h-4 w-4 accent-[var(--color-neon)]"> Aktif</label>
+        <label class="flex items-center gap-2 text-sm"><input type="hidden" name="is_active" value="0"><input type="checkbox" name="is_active" value="1" @checked($schedule->is_active ?? true) class="h-4 w-4 accent-neon"> Aktif</label>
         <span class="grow"></span>
         {{ $slot ?? '' }}
         <button class="btn-neon !min-h-10 text-sm"><i class="ri-save-3-line"></i> {{ $schedule->exists ? 'Simpan' : 'Tambah jadwal' }}</button>

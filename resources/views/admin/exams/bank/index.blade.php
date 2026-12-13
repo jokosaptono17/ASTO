@@ -5,17 +5,19 @@
     </x-slot:actions>
     @include('admin.exams._tabs')
 
-    <form method="GET" class="mb-5">
-        <div class="relative max-w-xl"><i class="ri-search-line pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg text-mist"></i>
-            <input name="q" value="{{ $q }}" type="search" placeholder="Cari nama paket atau isi soal…" class="field !pl-11"></div>
+    <div x-data="liveFilter()">
+    <form x-ref="form" method="GET" class="mb-5" role="search">
+        <div class="relative max-w-xl"><i class="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-lg" :class="busy ? 'ri-loader-4-line animate-spin text-neon' : 'ri-search-line text-mist'"></i>
+            <input name="q" value="{{ $q }}" type="search" autocomplete="off" placeholder="Cari nama paket atau isi soal…" aria-label="Cari di bank soal" class="field !pl-11"></div>
     </form>
+    <div id="bank-hasil" data-live :class="busy && 'live-busy'" aria-live="polite">
 
     @if ($hits->isNotEmpty())
         <section class="a-card mb-5 overflow-hidden">
-            <p class="border-b border-white/[0.06] px-4 py-3 text-sm font-semibold text-fog">Soal yang memuat “{{ $q }}”</p>
-            <ul class="divide-y divide-white/[0.05]">
+            <p class="border-b border-fg/[0.06] px-4 py-3 text-sm font-semibold text-fog">Soal yang memuat “{{ $q }}”</p>
+            <ul class="divide-y divide-fg/[0.05]">
                 @foreach ($hits as $h)
-                    <li><a href="{{ route('admin.exams.bank.edit', $h) }}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-white/[0.03]"><span class="shrink-0 rounded-md bg-white/[0.06] px-2 py-0.5 text-xs text-mist">{{ $h->set->name }}</span><span class="truncate">{{ $h->body }}</span><i class="ri-arrow-right-s-line ml-auto text-mist"></i></a></li>
+                    <li><a href="{{ route('admin.exams.bank.edit', $h) }}" class="flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-fg/[0.03]"><span class="shrink-0 rounded-md bg-fg/[0.06] px-2 py-0.5 text-xs text-mist">{{ $h->set->name }}</span><span class="truncate">{{ $h->body }}</span><i class="ri-arrow-right-s-line ml-auto text-mist"></i></a></li>
                 @endforeach
             </ul>
         </section>
@@ -23,7 +25,7 @@
 
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
         @forelse ($sets as $s)
-            <a href="{{ route('admin.exams.bank.set', $s) }}" class="group a-card flex flex-col p-4 transition hover:-translate-y-0.5 hover:border-white/20">
+            <a href="{{ route('admin.exams.bank.set', $s) }}" class="group a-card flex flex-col p-4 transition hover:-translate-y-0.5 hover:border-fg/20">
                 <div class="flex items-start gap-3">
                     <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-neon/10 text-neon"><i class="ri-stack-line text-xl"></i></span>
                     <span class="min-w-0 leading-tight"><span class="block truncate font-semibold group-hover:text-neon">{{ $s->name }}</span><span class="text-xs text-mist">{{ $s->description ?: 'Paket soal' }}</span></span>
@@ -43,10 +45,12 @@
             </div>
         @endforelse
     </div>
+    </div>
+    </div>
 
     {{-- Paket baru --}}
     <div x-data="{ open: {{ $errors->has('name') ? 'true' : 'false' }} }" @new-set.window="open = true; $nextTick(() => $refs.name.focus())" x-show="open" x-cloak class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" @keydown.escape.window="open = false">
-        <form method="POST" action="{{ route('admin.exams.bank.store') }}" @click.outside="open = false" class="w-full max-w-md rounded-2xl border border-white/10 bg-bench p-6">
+        <form method="POST" action="{{ route('admin.exams.bank.store') }}" @click.outside="open = false" class="w-full max-w-md rounded-2xl border border-fg/10 bg-bench p-6">
             @csrf
             <h2 class="font-display text-xl font-semibold">Paket soal baru</h2>
             <label class="label mt-4" for="set-name">Nama paket</label>

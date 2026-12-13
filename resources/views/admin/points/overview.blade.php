@@ -16,7 +16,7 @@
                 <a href="{{ route('admin.points.grants.index', ['status' => 'pending']) }}" class="flex items-center gap-3 rounded-2xl border border-hivis/40 bg-hivis/[0.08] p-4 transition hover:border-hivis"><i class="ri-shield-check-line text-2xl text-hivis"></i><span class="grow"><b>{{ $stats['pendingGrants'] }}</b> pemberian poin menunggu persetujuan</span><i class="ri-arrow-right-s-line text-xl"></i></a>
             @endif
             @if ($stats['pendingCoupons'])
-                <a href="{{ route('admin.points.redemptions.index') }}" class="flex items-center gap-3 rounded-2xl border border-white/10 bg-bench p-4 transition hover:border-neon/40"><i class="ri-coupon-3-line text-2xl text-neon"></i><span class="grow"><b>{{ $stats['pendingCoupons'] }}</b> kupon belum diambil</span><i class="ri-arrow-right-s-line text-xl"></i></a>
+                <a href="{{ route('admin.points.redemptions.index') }}" class="flex items-center gap-3 rounded-2xl border border-fg/10 bg-bench p-4 transition hover:border-neon/40"><i class="ri-coupon-3-line text-2xl text-neon"></i><span class="grow"><b>{{ $stats['pendingCoupons'] }}</b> kupon belum diambil</span><i class="ri-arrow-right-s-line text-xl"></i></a>
             @endif
             @if ($stats['lowStock'])
                 <a href="{{ route('admin.points.rewards.index') }}" class="flex items-center gap-3 rounded-2xl border border-alarm/40 bg-alarm/[0.08] p-4 transition hover:border-alarm"><i class="ri-archive-line text-2xl text-alarm"></i><span class="grow"><b>{{ $stats['lowStock'] }}</b> hadiah stoknya hampir habis</span><i class="ri-arrow-right-s-line text-xl"></i></a>
@@ -26,9 +26,9 @@
 
     {{-- Angka utama --}}
     <div class="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <div class="relative overflow-hidden rounded-2xl border border-hivis/30 bg-[radial-gradient(120%_120%_at_100%_0%,rgba(255,194,61,.16),transparent_60%)] bg-bench p-4">
+        <div class="relative overflow-hidden rounded-2xl border border-hivis/30 bg-[radial-gradient(120%_120%_at_100%_0%,color-mix(in_oklab,var(--c-hivis)_16%,transparent),transparent_60%)] bg-bench p-4">
             <p class="flex items-center gap-2 text-sm text-mist"><x-coin :size="18" /> Poin beredar</p>
-            <p class="mt-2 font-display text-3xl font-bold text-[#ffd76a]">{{ $fmt($stats['circulating']) }}</p>
+            <p class="mt-2 font-display text-3xl font-bold text-gold">{{ $fmt($stats['circulating']) }}</p>
             <p class="mt-1 text-xs text-mist">dipegang {{ $fmt($stats['holders']) }} karyawan</p>
         </div>
         <div class="a-card p-4">
@@ -72,7 +72,7 @@
             <ol class="mt-3 space-y-1">
                 @forelse ($leaders as $i => $row)
                     <li class="flex items-center gap-3 rounded-xl px-1 py-1.5">
-                        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-sm font-bold {{ [0 => 'bg-[#ffd76a] text-[#5a3600]', 1 => 'bg-[#d8e2dc] text-[#24302a]', 2 => 'bg-[#e0a46b] text-[#3d220a]'][$i] ?? 'bg-white/[0.06] text-fog' }}">{{ $i + 1 }}</span>
+                        <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-sm font-bold {{ [0 => 'bg-[#ffd76a] text-[#5a3600]', 1 => 'bg-[#d8e2dc] text-[#24302a]', 2 => 'bg-[#e0a46b] text-[#3d220a]'][$i] ?? 'bg-fg/[0.06] text-fog' }}">{{ $i + 1 }}</span>
                         <span class="min-w-0 grow leading-tight"><span class="block truncate text-sm font-medium">{{ $row['user']->displayName() }}</span><span class="block truncate text-[11px] text-mist">{{ $row['user']->nrp }} · {{ $row['user']->department }}</span></span>
                         <span class="flex items-center gap-1 font-display text-sm font-bold text-hivis"><x-coin :size="14" />{{ $fmt($row['total']) }}</span>
                     </li>
@@ -87,7 +87,7 @@
         {{-- Persetujuan --}}
         <section class="a-card p-5">
             <div class="flex items-center justify-between"><h2 class="font-display text-lg font-semibold">Menunggu persetujuan</h2><a href="{{ route('admin.points.grants.index') }}" class="section-link">Semua</a></div>
-            <ul class="mt-3 divide-y divide-white/[0.05]">
+            <ul class="mt-3 divide-y divide-fg/[0.05]">
                 @forelse ($grants as $g)
                     <li><a href="{{ route('admin.points.grants.show', $g) }}" class="flex items-center gap-3 py-2.5">
                         <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-hivis/12 text-hivis"><i class="ri-trophy-line"></i></span>
@@ -95,7 +95,7 @@
                         <span class="font-display font-bold text-hivis">{{ $fmt($g->total_points) }}</span>
                     </a></li>
                 @empty
-                    <li class="py-6 text-center text-sm text-mist"><i class="ri-checkbox-circle-line text-2xl text-neon"></i><br>Tidak ada yang menunggu.</li>
+                    <li class="py-6 text-center text-sm text-mist"><i class="ri-checkbox-circle-line text-2xl text-ok"></i><br>Tidak ada yang menunggu.</li>
                 @endforelse
             </ul>
         </section>
@@ -119,7 +119,7 @@
         {{-- Transaksi terbaru --}}
         <section class="a-card p-5">
             <div class="flex items-center justify-between"><h2 class="font-display text-lg font-semibold">Transaksi terbaru</h2><a href="{{ route('admin.points.ledger') }}" class="section-link">Riwayat</a></div>
-            <ul class="mt-3 divide-y divide-white/[0.05]">
+            <ul class="mt-3 divide-y divide-fg/[0.05]">
                 @forelse ($recent as $t)
                     <li class="flex items-center gap-3 py-2">
                         <i class="{{ $t->icon() }} text-lg {{ $t->amount > 0 ? 'text-neon' : 'text-mist' }}"></i>

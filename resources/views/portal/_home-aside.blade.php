@@ -8,18 +8,18 @@
         </div>
         @forelse ($announcements as $a)
             @php $lv = \App\Models\Announcement::LEVELS[$a->level]; @endphp
-            <a href="{{ route('info.show', $a) }}" class="group flex gap-3 border-t border-white/[0.05] px-5 py-3.5 transition hover:bg-white/[0.03]">
+            <a href="{{ route('info.show', $a) }}" class="group flex gap-3 border-t border-fg/[0.05] px-5 py-3.5 transition hover:bg-fg/[0.03]">
                 <span class="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl {{ $a->level === 'darurat' ? 'bg-alarm/15 text-alarm' : ($a->level === 'penting' ? 'bg-hivis/15 text-hivis' : 'bg-neon/10 text-neon') }}"><i class="{{ $lv['icon'] }} text-lg"></i></span>
                 <span class="min-w-0">
                     <span class="line-clamp-2 text-[14.5px] leading-snug font-semibold group-hover:text-neon">{{ $a->title }}</span>
                     <span class="mt-0.5 block text-xs text-mist">{{ $a->publishedAt()->locale('id')->diffForHumans() }}</span>
                 </span>
                 @if ($user->announcements_seen_at === null || $a->publishedAt()->gt($user->announcements_seen_at))
-                    <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-neon shadow-[0_0_8px_var(--color-neon)]" title="Belum dibaca"></span>
+                    <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-neon shadow-[0_0_8px_var(--c-neon)]" title="Belum dibaca"></span>
                 @endif
             </a>
         @empty
-            <p class="border-t border-white/[0.05] px-5 py-6 text-sm text-mist">Belum ada pengumuman.</p>
+            <p class="border-t border-fg/[0.05] px-5 py-6 text-sm text-mist">Belum ada pengumuman.</p>
         @endforelse
     </section>
 
@@ -32,7 +32,7 @@
         @if ($favorites->isNotEmpty())
             <div class="mt-4 grid grid-cols-4 gap-2">
                 @foreach ($favorites->take(8) as $app)
-                    <a href="{{ route('apps.go', $app) }}" @if ($app->new_tab) target="_blank" rel="noopener" @endif class="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition hover:bg-white/[0.05]" title="{{ $app->name }}">
+                    <a href="{{ route('apps.go', $app) }}" @if ($app->new_tab) target="_blank" rel="noopener" @endif class="flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition hover:bg-fg/[0.05]" title="{{ $app->name }}">
                         <x-app-icon :app="$app" variant="chip" :size="42" />
                         <span class="line-clamp-1 w-full text-[11.5px] text-fog">{{ $app->name }}</span>
                     </a>

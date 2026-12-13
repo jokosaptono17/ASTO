@@ -4,18 +4,18 @@
         @csrf @method('PUT')
         <div class="space-y-5">
             <section class="a-card overflow-hidden">
-                <div class="border-b border-white/[0.06] p-5">
+                <div class="border-b border-fg/[0.06] p-5">
                     <h2 class="font-display text-lg font-semibold">Poin otomatis</h2>
                     <p class="text-sm text-mist">Diberikan sistem saat karyawan tercatat hadir. Dicabut otomatis bila host menghapus kehadirannya.</p>
                 </div>
                 @foreach ($rules as $rule)
-                    <label class="flex flex-wrap items-center gap-4 border-b border-white/[0.04] px-5 py-4 last:border-0" x-data="{ on: @js($rule->is_active) }">
-                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl" :class="on ? 'bg-neon/10 text-neon' : 'bg-white/[0.05] text-mist'"><i class="{{ ['attend' => 'ri-team-line', 'speaker' => 'ri-mic-line', 'streak7' => 'ri-fire-line'][$rule->key] ?? 'ri-flashlight-line' }} text-xl"></i></span>
+                    <label class="flex flex-wrap items-center gap-4 border-b border-fg/[0.04] px-5 py-4 last:border-0" x-data="{ on: @js($rule->is_active) }">
+                        <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl" :class="on ? 'bg-neon/10 text-neon' : 'bg-fg/[0.05] text-mist'"><i class="{{ ['attend' => 'ri-team-line', 'speaker' => 'ri-mic-line', 'streak7' => 'ri-fire-line'][$rule->key] ?? 'ri-flashlight-line' }} text-xl"></i></span>
                         <span class="min-w-0 grow leading-tight"><span class="block font-semibold">{{ $rule->label }}</span><span class="text-sm text-mist">{{ $rule->hint }}</span></span>
                         <span class="flex items-center gap-2"><x-coin :size="18" /><input name="rules[{{ $rule->key }}][points]" type="number" min="0" max="10000" value="{{ $rule->points }}" class="field !w-24 !py-2 text-center font-display text-lg font-bold"></span>
                         <span class="relative inline-flex cursor-pointer items-center">
                             <input type="checkbox" name="rules[{{ $rule->key }}][active]" value="1" x-model="on" class="peer sr-only">
-                            <span class="h-7 w-12 rounded-full bg-white/10 transition peer-checked:bg-neon"></span>
+                            <span class="h-7 w-12 rounded-full bg-fg/10 transition peer-checked:bg-neon"></span>
                             <span class="absolute left-1 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></span>
                         </span>
                     </label>
@@ -39,7 +39,7 @@
                 <p class="text-xs text-mist">Berdasarkan total poin yang pernah diperoleh (tidak berkurang saat ditukar).</p>
                 <ul class="mt-3 space-y-2">
                     @foreach ($levels as $lv)
-                        <li class="flex items-center gap-3"><i class="ri-vip-crown-2-fill text-lg" style="color: {{ $lv['color'] }}"></i><span class="grow font-semibold">{{ $lv['name'] }}</span><span class="font-display text-sm text-mist">≥ {{ number_format($lv['min'], 0, ',', '.') }}</span></li>
+                        <li class="flex items-center gap-3"><i class="tint ri-vip-crown-2-fill text-lg" style="--tint: {{ $lv['color'] }}"></i><span class="grow font-semibold">{{ $lv['name'] }}</span><span class="font-display text-sm text-mist">≥ {{ number_format($lv['min'], 0, ',', '.') }}</span></li>
                     @endforeach
                 </ul>
             </section>

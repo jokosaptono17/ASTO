@@ -13,7 +13,7 @@
             <div class="flex flex-wrap gap-2">
                 @foreach ($tabs as $key => [$label, $n])
                     <a href="{{ request()->fullUrlWithQuery(['status' => $key ?: null, 'page' => null]) }}" data-status="{{ $key }}"
-                       class="rounded-full px-4 py-1.5 text-sm font-semibold {{ request('status', '') === $key ? 'bg-neon text-[#04170d]' : 'bg-white/[0.05] text-fog hover:bg-white/10' }}">{{ $label }} <span class="opacity-70">{{ $n }}</span></a>
+                       class="rounded-full px-4 py-1.5 text-sm font-semibold {{ request('status', '') === $key ? 'bg-neon text-on-neon' : 'bg-fg/[0.05] text-fog hover:bg-fg/10' }}">{{ $label }} <span class="opacity-70">{{ $n }}</span></a>
                 @endforeach
             </div>
 
@@ -24,7 +24,7 @@
                     <i class="ri-loader-4-line pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 animate-spin text-lg text-neon" x-show="busy" x-cloak></i>
                     <input type="search" name="q" value="{{ request('q') }}" x-ref="q" @input="run()" @keydown.escape="if ($el.value) { $el.value = ''; run(0) }"
                            placeholder="Ketik NRP, nama, departemen, atau jabatan" autocomplete="off" aria-label="Cari pengguna" class="field !py-2.5 pr-10 pl-10 [&::-webkit-search-cancel-button]:appearance-none">
-                    <button type="button" x-show="$refs.q.value" x-cloak @click="$refs.q.value = ''; run(0); $refs.q.focus()" class="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-mist hover:bg-white/10 hover:text-white" aria-label="Hapus pencarian"><i class="ri-close-line text-lg"></i></button>
+                    <button type="button" x-show="$refs.q.value" x-cloak @click="$refs.q.value = ''; run(0); $refs.q.focus()" class="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-mist hover:bg-fg/10 hover:text-ink" aria-label="Hapus pencarian"><i class="ri-close-line text-lg"></i></button>
                 </div>
                 <select name="role" class="field !w-auto !py-2.5" @change="run(0)" aria-label="Saring peran">
                     <option value="">Semua peran</option>
@@ -36,7 +36,7 @@
             <div id="hasil-pengguna" class="space-y-4">
             @if (request('q') || request('role'))
                 <p class="text-sm text-mist" aria-live="polite">
-                    <span class="font-semibold text-white">{{ $users->total() }}</span> pengguna cocok
+                    <span class="font-semibold text-ink">{{ $users->total() }}</span> pengguna cocok
                     @if (request('q')) untuk “<span class="text-neon">{{ request('q') }}</span>”@endif
                 </p>
             @endif
@@ -48,7 +48,7 @@
                             <tr class="{{ $u->is_active ? '' : 'opacity-55' }}">
                                 <td class="a-td">
                                     <div class="flex items-center gap-3">
-                                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/[0.06] font-display text-xs font-bold">{{ $u->initials() }}</span>
+                                        <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-fg/[0.06] font-display text-xs font-bold">{{ $u->initials() }}</span>
                                         <div class="leading-tight">
                                             <div class="font-semibold">{{ $u->displayName() }}</div>
                                             <div class="font-display text-xs text-mist">{{ $u->nrp }}@if ($u->role !== 'user') <span class="chip-penting ml-1 !py-0">{{ $u->roleLabel() }}</span>@endif</div>
@@ -98,20 +98,20 @@
             <a href="{{ route('admin.users.template') }}" class="btn-ghost mt-4 w-full !min-h-10 text-sm"><i class="ri-download-2-line text-lg"></i> Unduh template</a>
             <form method="POST" action="{{ route('admin.users.import') }}" enctype="multipart/form-data" class="mt-3 space-y-3" x-data="{ name: '' }">
                 @csrf
-                <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-white/15 p-3.5 text-sm hover:border-neon/50">
+                <label class="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-fg/15 p-3.5 text-sm hover:border-neon/50">
                     <i class="ri-upload-cloud-2-line text-2xl text-neon"></i>
                     <span class="min-w-0 truncate" x-text="name || 'Pilih file Excel / CSV'"></span>
                     <input type="file" name="file" accept=".xlsx,.csv" required class="sr-only" @change="name = $event.target.files[0]?.name">
                 </label>
                 <label class="flex items-start gap-2.5 text-sm text-fog">
-                    <input type="checkbox" name="deactivate_missing" value="1" class="mt-0.5 h-4 w-4 accent-[var(--color-neon)]">
+                    <input type="checkbox" name="deactivate_missing" value="1" class="mt-0.5 h-4 w-4 accent-neon">
                     Nonaktifkan karyawan yang tidak ada di file (mutasi/resign)
                 </label>
                 <button class="btn-neon w-full !min-h-11 text-sm">Impor data</button>
             </form>
             @if (session('import'))
                 @php $r = session('import'); @endphp
-                <div class="mt-4 rounded-xl bg-white/[0.03] p-3 text-sm">
+                <div class="mt-4 rounded-xl bg-fg/[0.03] p-3 text-sm">
                     <p><span class="text-neon">{{ $r['created'] }}</span> baru · <span class="text-neon">{{ $r['updated'] }}</span> diperbarui</p>
                     @if ($r['skipped'])
                         <ul class="mt-2 max-h-40 space-y-0.5 overflow-y-auto text-xs text-hivis">@foreach ($r['skipped'] as $s)<li>{{ $s }}</li>@endforeach</ul>

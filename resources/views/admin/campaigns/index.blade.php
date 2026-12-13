@@ -7,7 +7,7 @@
     <div class="mb-5 flex flex-wrap gap-2">
         @foreach ($filters as $key => $label)
             <a href="{{ route('admin.campaigns.index', $key ? ['status' => $key] : []) }}"
-               class="rounded-full px-4 py-1.5 text-sm font-semibold {{ ($status ?? '') === $key ? 'bg-neon text-[#04170d]' : 'bg-white/[0.05] text-fog hover:bg-white/10' }}">{{ $label }}</a>
+               class="rounded-full px-4 py-1.5 text-sm font-semibold {{ ($status ?? '') === $key ? 'bg-neon text-on-neon' : 'bg-fg/[0.05] text-fog hover:bg-fg/10' }}">{{ $label }}</a>
         @endforeach
     </div>
 
@@ -25,8 +25,8 @@
                     <a href="{{ route('admin.campaigns.edit', $c) }}" class="relative block bg-ridge {{ ['banner' => 'aspect-[2/1]', 'popup' => 'aspect-[3/4]'][$c->format] ?? 'aspect-[4/5]' }}">
                         <img src="{{ $c->imageUrl() }}" alt="" class="h-full w-full object-cover {{ $c->status() !== 'tayang' ? 'opacity-50 grayscale' : '' }}" loading="lazy">
                         <span class="chip-{{ $c->status() }} absolute top-2 left-2 backdrop-blur">{{ ucfirst($c->status()) }}</span>
-                        @if ($c->format === 'banner') <span class="chip absolute top-2 right-2 bg-black/60 text-fog">Banner</span> @endif
-                        @if ($c->isPopup()) <span class="chip absolute top-2 right-2 {{ $c->popup_ack ? 'bg-hivis text-[#1a1203]' : 'bg-neon text-[#04170d]' }}"><i class="ri-notification-badge-line"></i> Pop-up{{ $c->popup_ack ? ' · wajib baca' : '' }}</span> @endif
+                        @if ($c->format === 'banner') <span class="chip absolute top-2 right-2 bg-black/60 text-white/90">Banner</span> @endif
+                        @if ($c->isPopup()) <span class="chip absolute top-2 right-2 {{ $c->popup_ack ? 'bg-hivis text-on-hivis' : 'bg-neon text-on-neon' }}"><i class="ri-notification-badge-line"></i> Pop-up{{ $c->popup_ack ? ' · wajib baca' : '' }}</span> @endif
                     </a>
                     <div class="flex grow flex-col p-3">
                         <a href="{{ route('admin.campaigns.edit', $c) }}" class="line-clamp-2 text-sm font-semibold hover:text-neon">{{ $c->title }}</a>

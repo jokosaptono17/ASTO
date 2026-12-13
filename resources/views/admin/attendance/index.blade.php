@@ -16,21 +16,21 @@
 
     @if ($live->isNotEmpty())
         <section class="mt-5">
-            <h2 class="mb-2 flex items-center gap-2 font-display text-lg font-semibold"><span class="h-2 w-2 animate-pulse rounded-full bg-neon shadow-[0_0_10px_var(--color-neon)]"></span> Sedang berlangsung</h2>
+            <h2 class="mb-2 flex items-center gap-2 font-display text-lg font-semibold"><span class="h-2 w-2 animate-pulse rounded-full bg-neon shadow-[0_0_10px_var(--c-neon)]"></span> Sedang berlangsung</h2>
             <div class="grid gap-3 md:grid-cols-2">
                 @foreach ($live as $s)
                     <div class="a-card overflow-hidden" style="box-shadow: inset 3px 0 0 {{ $s->type->color }}">
                         <div class="flex items-start gap-3 p-4">
-                            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl" style="background: color-mix(in oklab, {{ $s->type->color }} 16%, transparent); color: {{ $s->type->color }}"><i class="{{ $s->type->icon }} text-2xl"></i></span>
+                            <span class="tint tint-bg grid h-11 w-11 shrink-0 place-items-center rounded-xl" style="--tint: {{ $s->type->color }}"><i class="{{ $s->type->icon }} text-2xl"></i></span>
                             <div class="min-w-0 grow">
                                 <p class="truncate font-semibold">{{ $s->type->name }}{{ $s->title ? ' — '.$s->title : '' }}</p>
                                 <p class="text-xs text-mist">{{ $s->opens_at->format('H:i') }}–{{ $s->closes_at->format('H:i') }} · {{ $s->locationLabel() ?: '–' }}{{ $s->isRoutine() ? ' · Rutin' : '' }}</p>
                             </div>
                             <p class="text-right"><span class="block font-display text-2xl leading-none font-bold text-neon">{{ $s->records_count }}</span><span class="text-[11px] text-mist">hadir</span></p>
                         </div>
-                        <div class="grid grid-cols-2 border-t border-white/[0.06]">
-                            <a href="{{ route('admin.attendance.show', $s) }}" class="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold hover:bg-white/[0.04]"><i class="ri-list-check-3"></i> Daftar hadir</a>
-                            <a href="{{ route('admin.attendance.screen', $s) }}" target="_blank" class="flex items-center justify-center gap-2 border-l border-white/[0.06] py-2.5 text-sm font-semibold text-neon hover:bg-white/[0.04]"><i class="ri-tv-2-line"></i> Layar QR</a>
+                        <div class="grid grid-cols-2 border-t border-fg/[0.06]">
+                            <a href="{{ route('admin.attendance.show', $s) }}" class="flex items-center justify-center gap-2 py-2.5 text-sm font-semibold hover:bg-fg/[0.04]"><i class="ri-list-check-3"></i> Daftar hadir</a>
+                            <a href="{{ route('admin.attendance.screen', $s) }}" target="_blank" class="flex items-center justify-center gap-2 border-l border-fg/[0.06] py-2.5 text-sm font-semibold text-neon hover:bg-fg/[0.04]"><i class="ri-tv-2-line"></i> Layar QR</a>
                         </div>
                     </div>
                 @endforeach
@@ -40,13 +40,13 @@
 
     @if ($upcoming->isNotEmpty())
         <section class="a-card mt-5 overflow-hidden">
-            <h2 class="border-b border-white/[0.06] px-4 py-3 font-display font-semibold">Terjadwal</h2>
+            <h2 class="border-b border-fg/[0.06] px-4 py-3 font-display font-semibold">Terjadwal</h2>
             @foreach ($upcoming as $s) @include('admin.attendance._session-row') @endforeach
         </section>
     @endif
 
     <section class="a-card mt-5 overflow-hidden">
-        <h2 class="border-b border-white/[0.06] px-4 py-3 font-display font-semibold">Riwayat sesi</h2>
+        <h2 class="border-b border-fg/[0.06] px-4 py-3 font-display font-semibold">Riwayat sesi</h2>
         @forelse ($recent as $s)
             @include('admin.attendance._session-row')
         @empty

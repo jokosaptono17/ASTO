@@ -259,8 +259,14 @@ document.addEventListener('alpine:init', () => {
         isChecked(id) { return this.selected.includes(id); },
         toggleAll(on) { this.selected = on ? [...this.pageIds] : []; },
 
+        /** Daftar berganti lewat saringan langsung → ambil data baris baru, kosongkan pilihan. */
+        refreshRows() {
+            try { this.rows = JSON.parse(document.getElementById('exam-rows')?.textContent || '{}'); } catch { this.rows = {}; }
+            this.selected = this.selected.filter((id) => this.rows[id]);
+        },
+
         /** Aksi yang mudah dibatalkan (arsip) langsung dijalankan tanpa dialog. */
-        run(action, ids) {
+        quick(action, ids) {
             this.dialog = { ...this.dialog, action, ids: [...ids], typed: '' };
             this.$nextTick(() => this.submit());
         },

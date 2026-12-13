@@ -1,7 +1,7 @@
 # AstoOne — Dokumen Serah-Terima Proyek
 
 > Portal aplikasi Plant ASTO · `https://plantasto.my.id` · repo `jokosaptono17/ASTO` (cabang `main`)
-> Versi final 24 November 2026, setelah PR #1–#14 di-merge (riwayat lengkap di §3). Pemilik proyek: Plant Instruktur, Dept. Plant jobsite ASTO.
+> Diperbarui 13 Desember 2026, setelah PR #1–#17 (riwayat lengkap di §3). Pemilik proyek: Plant Instruktur, Dept. Plant jobsite ASTO.
 > Simpan file ini sebagai arsip; salinan yang selalu mutakhir ada di repo: `docs/HANDOVER.md`.
 
 Dokumen ini adalah titik masuk tunggal untuk siapa pun yang meneruskan pengembangan AstoOne,
@@ -117,8 +117,9 @@ Semua PR sudah di-merge ke `main`.
 | #13 | 24 Nov | Dokumen serah-terima | `docs/HANDOVER.md` (dokumen ini) | — |
 | #14 | 24 Nov | Mentari cerdas | Bahasa chat & salah ketik, ingatan percakapan, pengetahuan BM25 + 15 panduan bawaan, ujian, log pertanyaan + 👍/👎, AI gratis Groq/Gemini/OpenRouter dengan tool calling, kuota & privasi | `create_mentari_logs_table` |
 | #16 | 25 Nov | Admin Event ujian | Dashboard (berlangsung, ringkasan per periode, grafik 12 bulan, per kategori, perlu perhatian), daftar berskala (cari, kategori, tahun, urut, paginasi), kategori event, arsip, Tempat sampah 30 hari + hapus permanen, aksi massal, rekap Excel | `add_lifecycle_to_exams_table` |
+| #17 | 13 Des | Tema baru + Rekap absensi | Sistem tema "ruang kendali": Terang / Gelap / Malam / Otomatis (ikut HP), token warna per tema, pulau gelap `.is-dark` untuk area berfoto, pemilih tema di semua tata letak & palet Ctrl+K; Rekap absensi dirombak (saringan langsung tanpa tombol, preset periode, pembanding periode lalu, grafik per hari/minggu/bulan, per kegiatan, perlu perhatian); saringan langsung juga di Event ujian, Riwayat poin, Kupon, Bank soal | — |
 
-Jumlah tes bertambah dari 24 (PR #1) menjadi **120** (PR #16).
+Jumlah tes bertambah dari 24 (PR #1) menjadi **128** (PR #17).
 
 ---
 
@@ -129,8 +130,11 @@ Keputusan ini dibuat bersama pemilik. Jangan mengubahnya tanpa bertanya.
 **Platform & tampilan**
 - Laravel di VPS Hetzner sendiri (aaPanel), domain `plantasto.my.id` (DNS di Hostinger, `www` dialihkan ke domain utama).
 - Bisa dipasang dari Chrome (PWA). Tampilan HP diutamakan; desktop punya tata letak sendiri (≥ `lg`).
-- Tema gelap "pit malam" dengan neon hijau dan aksen hi-vis kuning. Hero desktop memakai foto hutan berkabut milik pemilik
-  (bisa diganti di Pengaturan).
+- (PR #17) Tampilan "ruang kendali" dengan **empat pilihan tema**: Otomatis (bawaan, ikut pengaturan HP), Terang, Gelap,
+  dan Malam (hitam OLED, warna hangat rendah biru untuk shift malam). Pilihan disimpan per perangkat (`localStorage`).
+  Aksen utama biru-sian ("ion"), **hi-vis kuning tetap** untuk perhatian/berlangsung, hijau hanya untuk arti "aman/lulus/fit".
+  Tema lama "pit malam" serba hijau sudah ditinggalkan atas permintaan pemilik (terlalu dominan hijau).
+- Hero desktop memakai foto hutan berkabut milik pemilik (bisa diganti di Pengaturan).
 - Konten kampanye dan pengumuman dikelola dari panel admin, tidak di-hardcode. Tim SHE juga bisa menjadi admin konten.
 
 **Absensi**
@@ -333,7 +337,12 @@ Panduan lengkap: `docs/absensi.md`.
 - Mode sesi `checkin_mode`: `gps` | `qr` (token 6 angka HMAC dari `secret` sesi, berganti tiap 30 detik di layar TV) | `open`.
 - Jadwal rutin di `attendance_schedules`. `ensureSessions()` membuat sesi hari itu bila belum ada
   (unik `attendance_schedule_id + date`).
-- Host: halaman live, belum hadir + salin WA, catat manual, tutup/buka, layar TV, ekspor Excel. Rekap dengan filter.
+- Host: halaman live, belum hadir + salin WA, catat manual, tutup/buka, layar TV, ekspor Excel.
+- Rekap (`Admin\AttendanceRecapController`, PR #17): saringan **langsung berlaku** tanpa tombol (komponen `liveFilter`),
+  preset periode (hari ini, 7 hari, bulan ini, bulan lalu, 90 hari, tahun ini), chip saringan aktif yang bisa dihapus satu-satu,
+  perbandingan dengan periode sebelumnya yang sama panjang, grafik per hari (≤ 62 hari) / per minggu (≤ 1 tahun) / per bulan,
+  per kegiatan, per seksi, "Perlu perhatian" (fatigue risk ≥ 2× atau telat ≥ 3×), pemateri teraktif. Semua angka dari agregat SQL
+  (tidak memuat semua baris ke memori). Ekspor Excel mengikuti saringan yang sama.
 - Poin otomatis dicatat di `AttendanceController::record()` dan dicabut di `removeRecord()`.
 - Keterbatasan yang diketahui: aplikasi web tidak bisa mendeteksi Fake GPS atau mode penyamaran.
   Karena itu GL melihat area, jarak, dan akurasi tiap peserta.
@@ -546,7 +555,7 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 
 ## 14. Pengujian & QA
 
-`php artisan test` memakai SQLite memori dan saat ini menjalankan 94 tes.
+`php artisan test` memakai SQLite memori dan saat ini menjalankan 128 tes.
 
 | File | Tes | Cakupan |
 |---|---|---|
@@ -558,6 +567,9 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 | `MentariBrainTest` | 13 | bahasa chat, ingatan, ujian tanpa bocor kode, pengetahuan, log → FAQ, 👍/👎, AI dengan alat (Http::fake), fallback 429, privasi Gemini, coba ulang tanpa alat, kuota per orang, saklar admin, tamu tanpa AI |
 | `Unit/MentariLanguageTest` | 3 | normalisasi, nama tidak dikoreksi, jarak Damerau |
 | `AttendanceTest`, `AttendanceGeoTest` | 10 + 11 | jadwal rutin, mode sesi, geofence, 1 HP 1 NRP, rekap |
+| `AttendanceRecapTest` | 5 | angka agregat & pembanding periode, saringan gabungan (seksi kosong, pemateri, NRP berspasi), wilayah hasil `liveFilter`, rentang mingguan/bulanan, batas lihat GL |
+| `ThemeTest` | 3 | skrip tema sebelum CSS di semua tata letak, pemilih tema, halaman terkunci (poster terang), warna manifest |
+| `ExamAdminTest` | 10 | status SQL = model, dashboard & saringan, perlu perhatian, Tempat sampah & pemulihan, arsip, hapus permanen |
 | `PopupTest` | 5 | frekuensi, wajib baca, target seksi |
 | `PointsTest` | 7 | buku besar, idempoten, penukaran, persetujuan |
 | `ExamTest` | 19 | kunci tak bocor, kode, peserta ditunjuk, jadwal, skor server, offline, batas waktu, pelanggaran, lanjut, privasi, notifikasi, mode hasil, impor sheet lama & xlsx, alur admin, hitung ulang, peringkat |
@@ -591,15 +603,35 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
   `storeIcon` (ikon persegi), dan `delete`.
 - Tindakan penting dicatat dengan `ActivityLog::record()`.
 
-**Desain** (palet "pit malam" di `resources/css/app.css` `@theme`)
-- Latar hijau-hitam (`pit`, `bench`, `ridge`, `seam`), teks `ink`/`fog`/`mist`, aksen **neon `#3dff8e`** (aksi utama, sukses),
-  **hi-vis `#ffc23d`** (perhatian, kompetisi/ujian), `alarm` (bahaya).
-- Motif: garis kontur bench tambang (`<x-contour>`). Font Plus Jakarta Sans + Chakra Petch (angka, judul, kode).
-- Komponen CSS: `.btn-neon`, `.btn-hivis`, `.btn-ghost`, `.btn-wa`, `.field`, `.label`, `.error`, `.chip` (+ varian),
-  `.a-card`, `.a-th`/`.a-td`, `.icon-btn`, `.section-title`, `.exam-opt`, `.nav-cell`, `.code-cell`.
+**Desain** — sistem tema "ruang kendali" (PR #17), semua di `resources/css/app.css`
+- **Token, bukan warna mentah.** Setiap warna adalah variabel `--c-*` yang nilainya berganti per tema
+  (`:root`/`[data-theme=dark]`, `[data-theme=light]`, `[data-theme=night]`). Tailwind membacanya lewat `@theme inline`
+  sehingga kelas biasa (`bg-bench`, `text-ink`, `border-fg/10`, `bg-neon/15`) otomatis mengikuti tema.
+  - Permukaan: `pit` (latar) < `bench` (kartu) < `ridge` (menu/popover). Teks: `ink` > `fog` > `mist`.
+  - `fg` = dasar garis & lapisan tipis (putih di tema gelap, navy di tema terang): **pakai `border-fg/10`, `bg-fg/[0.05]`,
+    jangan `border-white/10` / `bg-white/5`** — yang putih mentah tidak terlihat di tema Terang.
+  - Aksen: `neon` = aksen utama (biru-sian; namanya dipertahankan dari tema lama), `on-neon` = teks di atas tombol aksen,
+    `hivis`/`on-hivis` = perhatian & berlangsung, `ok` = aman/lulus/fit (hijau), `info` = terjadwal, `alarm`/`alarm-soft` = bahaya,
+    `gold` = saldo poin, `scrim` = penggelap foto (selalu gelap).
+  - Warna pilihan pengguna (jenis kegiatan, level poin): kelas `.tint` + `style="--tint: #hex"` (otomatis digelapkan di tema Terang).
+- **Pulau gelap** `.is-dark`: area di atas foto/hero (header beranda HP, hero desktop, sapaan dashboard admin, sisi foto halaman masuk,
+  sidebar admin, kartu dompet poin) tetap bertoken gelap di tema Terang agar teks putih terbaca. Popover di dalamnya diberi
+  `.is-themed` agar kembali ke tema halaman. Warna latar halaman yang sebenarnya ada di `--c-page`.
+- **Pemilihan tema**: skrip kecil di `partials/head` memasang `data-theme` **sebelum CSS** (tanpa kedip), store Alpine
+  `$store.theme` (app.js) untuk mengganti & menyimpan (`localStorage` `astoone.theme`, sinkron antar tab, ikut HP bila Otomatis).
+  Komponen: `<x-theme-menu>` (tombol di bilah atas) dan `<x-theme-picker>` (pilihan berpratinjau di Profil). Halaman khusus bisa dikunci:
+  `@include('partials.head', ['themeLock' => 'dark'])` (layar TV absensi) / `<x-layouts.exam theme="dark">` (layar proyektor ujian) /
+  `'light'` (poster QR cetak).
+- **Saringan langsung** (`liveFilter` di app.js): `<div x-data="liveFilter()">` berisi `<form x-ref="form">` + wilayah hasil
+  ber-`id` dengan atribut `data-live`. Ketik = jeda 350 ms, pilihan/tanggal/centang = langsung; halaman diambil utuh lalu wilayah
+  `data-live` ditukar, URL ikut diperbarui, tautan `data-live-href` (ekspor) membawa saringan, paginasi `data-live-page` dimuat di tempat.
+  Dipakai di Rekap absensi, Event ujian, Riwayat poin, Kupon, Bank soal, isi paket soal (Pengguna memakai pola fragmen PR #8).
+- Motif: garis kontur bench tambang (`<x-contour>`) + kisi halus `.grid-texture` di header. Font Plus Jakarta Sans + Chakra Petch (angka, judul, kode).
+- Komponen CSS: `.btn-neon` (gradien aksen), `.btn-hivis`, `.btn-ghost`, `.btn-wa`, `.btn-danger`, `.field`, `.label`, `.error`, `.chip` (+ varian),
+  `.a-card`, `.a-th`/`.a-td`, `.icon-btn`, `.seg`, `.theme-opt`, `.section-title`, `.exam-opt`, `.nav-cell`, `.code-cell`, `.live-bar`.
 - HP: target sentuh ≥ 44 px, `env(safe-area-inset-*)`, efek hover hanya di `@media (hover: hover)`.
 - Desktop ≥ `lg`: portal memakai `partials/desktop-nav` + `desktop-footer`, dan tabbar disembunyikan.
-- Hormati `prefers-reduced-motion`.
+- Hormati `prefers-reduced-motion` (termasuk animasi pergantian tema).
 - Dropdown `select.field` memakai latar padat agar daftar opsi terbaca (lihat §17).
 
 ---
@@ -641,6 +673,13 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 | Pertanyaan "bagaimana/kenapa" dijawab data mentah (saldo, riwayat absen) | Bagian data terlalu cepat mengklaim kata kunci | `PointsDesk`/`AttendanceDesk`/`ExamDesk` melewatkan pertanyaan cara/alasan ke pengetahuan/AI |
 | Nama aplikasi tersinggung dianggap permintaan membuka aplikasi ("torsi baut roda scania") | Pencocokan satu kata | `findApp` butuh kata "buka/cari/link…" atau ≥ 50% kata cocok; selebihnya jadi saran di jawaban cadangan |
 | Respons API Mentari berubah membuat tes lama gagal | Nama `source` diubah | `source` publik: `guide`, `knowledge`, `ai`, `fallback` — jangan diganti tanpa memperbarui tes & UI |
+| Teks/garis tak terlihat di tema Terang | Warna mentah `white/…`, `text-white`, hex hijau lama | Pakai token (`fg`, `ink`, `on-neon`, …). Untuk area berfoto bungkus dengan `.is-dark` (PR #17) |
+| Pulau `.is-dark` tidak berganti warna | `@theme` biasa menghitung `--color-*` sekali di `:root` | Warna didaftarkan lewat `@theme inline` ke variabel mentah `--c-*`; CSS sendiri memakai `var(--c-…)` |
+| Menu/popover terpotong di header berfoto | `overflow-hidden` pada header | Pindahkan pemotongan ke lapisan hiasan (`absolute inset-0 overflow-hidden`), header tanpa overflow |
+| Halaman Rekap macet untuk rentang panjang | Kursor grafik bulanan dikembalikan ke awal bulan terakhir → putaran tanpa akhir | Kursor = hari setelah akhir ember; batas pengaman 400 ember (`AttendanceRecapController::series`) |
+| `ParseError ... unexpected token "use"` di view | `use` di dalam `@php` pada view komponen | Pakai nama kelas lengkap (`\App\Models\…`) |
+| Tombol di daftar Event ujian memanggil fungsi yang salah | `x-data` bersarang: `run`/`busy` milik `liveFilter` menutupi milik `examAdmin` | Nama method unik antar komponen bersarang (`examAdmin.quick`) |
+| HP masih menampilkan halaman offline lama | Precache service worker | `VERSION` di `public/sw.js` dinaikkan (PR #17 → `astoone-v2`) |
 
 ---
 
@@ -689,6 +728,10 @@ Belum dikerjakan. Urutan tidak mengikat; tanyakan prioritas ke pemilik.
 **SSO**
 - Memastikan sisi LMS memverifikasi nonce sekali pakai dan `state`.
 - Bila diperlukan, menambah sistem lain (induksi, idcard) dengan pola yang sama.
+
+**Tampilan**
+- Pilihan tema saat ini disimpan per perangkat. Bila diinginkan sinkron antar perangkat, simpan juga ke kolom akun (mis. `users.theme`).
+- Halaman baru: selalu pakai token tema (lihat §15) dan cek di ketiga tema sebelum merge.
 
 **Operasional**
 - Pertimbangkan cadangan otomatis database + `storage/app/public`.

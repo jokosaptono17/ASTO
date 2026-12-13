@@ -10,58 +10,208 @@
 @source '../**/*.js';
 
 /*
- * AstoOne — palet "pit malam": hijau-hitam tambang terbuka, garis kontur
- * bench berwarna neon, aksen kuning hi-vis seperti rompi & helm safety.
+ * AstoOne — sistem tema "ruang kendali" (PR #17).
+ *
+ * Tiga tema, satu set token. Komponen & kelas utilitas hanya memakai token di bawah,
+ * jadi mengganti tema cukup mengganti nilai variabel --c-* pada <html data-theme="…">:
+ *   dark  (Gelap) — navy pekat, aksen "ion" biru-sian, hi-vis kuning untuk perhatian
+ *   light (Terang) — abu-biru terang, kartu putih, aksen biru tegas (kontras AA)
+ *   night (Malam) — hitam OLED, warna hangat rendah biru untuk shift malam
+ * Mode "system" (bawaan) memilih dark/light mengikuti HP — lihat partials/head.
+ *
+ * Nama token lama dipertahankan agar kelas lama tetap jalan:
+ *   neon  = warna AKSEN UTAMA (bukan lagi hijau)   ok    = sukses/aman (hijau)   gold = saldo poin
+ *   hivis = perhatian/berlangsung (kuning safety)  alarm = bahaya     info = terjadwal/informasi
+ *   fg    = dasar garis & lapisan tipis (putih di tema gelap, navy di tema terang)
+ *   pit < bench < ridge = latar halaman < kartu < elemen terangkat; ink > fog > mist = teks
+ *
+ * .is-dark = "pulau gelap" (header berfoto, hero, layar proyektor): tetap bertoken gelap
+ * walau tema Terang aktif, supaya teks putih di atas foto selalu terbaca.
  */
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
     --font-display: 'Chakra Petch', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
-
-    --color-pit: #06120d;
-    --color-bench: #0c1d16;
-    --color-ridge: #12291f;
-    --color-seam: #1d3b2e;
-    --color-neon: #3dff8e;
-    --color-neon-soft: #a6ffcb;
-    --color-neon-deep: #0fa85a;
-    --color-hivis: #ffc23d;
-    --color-hivis-deep: #d98b00;
-    --color-mist: #93b3a4;
-    --color-fog: #c9ddd2;
-    --color-ink: #e9f7ef;
-    --color-alarm: #ff5d5d;
-
-    --shadow-glow: 0 0 0 1px rgb(61 255 142 / .35), 0 0 28px rgb(61 255 142 / .25);
+    --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--c-neon) 35%, transparent), 0 0 28px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent);
+    --shadow-card: var(--c-card-shadow);
+    --shadow-pop: var(--c-pop-shadow);
     --ease-snap: cubic-bezier(.2, .9, .25, 1.15);
 }
 
+/* Warna → variabel mentah per tema (inline: utilitas membaca var(--c-*) langsung, jadi pulau .is-dark ikut berganti) */
+@theme inline {
+    --color-pit: var(--c-pit);
+    --color-bench: var(--c-bench);
+    --color-ridge: var(--c-ridge);
+    --color-seam: var(--c-seam);
+    --color-fg: var(--c-fg);
+    --color-ink: var(--c-ink);
+    --color-fog: var(--c-fog);
+    --color-mist: var(--c-mist);
+    --color-neon: var(--c-neon);
+    --color-neon-soft: var(--c-neon-soft);
+    --color-neon-deep: var(--c-neon-deep);
+    --color-on-neon: var(--c-on-neon);
+    --color-hivis: var(--c-hivis);
+    --color-hivis-deep: var(--c-hivis-deep);
+    --color-on-hivis: var(--c-on-hivis);
+    --color-alarm: var(--c-alarm);
+    --color-alarm-soft: var(--c-alarm-soft);
+    --color-ok: var(--c-ok);
+    --color-info: var(--c-info);
+    --color-scrim: var(--c-scrim);
+    --color-gold: var(--c-gold);
+}
+
+/* ---------- Gelap (bawaan) — juga dipakai pulau .is-dark di tema Terang ---------- */
+:root, [data-theme='dark'], [data-theme='light'] .is-dark {
+    --c-pit: #070b14;
+    --c-bench: #0d1322;
+    --c-ridge: #141c2e;
+    --c-seam: #1f2a43;
+    --c-fg: #ffffff;
+    --c-ink: #e9eef9;
+    --c-fog: #b6c0d6;
+    --c-mist: #7f8ba6;
+    --c-neon: #46c3ff;
+    --c-neon-soft: #a9e2ff;
+    --c-neon-deep: #2f6bff;
+    --c-on-neon: #03111f;
+    --c-hivis: #ffc23d;
+    --c-hivis-deep: #e08e00;
+    --c-on-hivis: #1a1203;
+    --c-alarm: #ff5d6b;
+    --c-alarm-soft: #ffa3ab;
+    --c-ok: #3ee0a1;
+    --c-info: #93a8ff;
+    --c-scrim: #03060d;
+    --c-gold: #ffd76a;
+    --c-glow-a: 55%;
+    --c-grid: rgb(140 175 255 / .055);
+    --c-card-shadow: inset 0 1px 0 rgb(255 255 255 / .045), 0 18px 40px -26px rgb(0 0 0 / .8);
+    --c-pop-shadow: 0 24px 60px -12px rgb(0 0 0 / .72), 0 0 0 1px rgb(255 255 255 / .06);
+    --c-field: rgb(255 255 255 / .035);
+    --c-field-line: rgb(255 255 255 / .11);
+    color-scheme: dark;
+}
+[data-theme='light'] .is-dark { color: var(--c-ink); }
+[data-theme='light'] .is-dark .is-themed { color: var(--c-ink); }
+/* Warna latar halaman sebenarnya — dihitung di <html>, jadi pulau gelap tetap tahu latar halaman */
+html { --c-page: var(--c-pit); }
+
+/* ---------- Terang ---------- */
+[data-theme='light'], [data-theme='light'] .is-dark .is-themed {
+    --c-pit: #eef2f8;
+    --c-bench: #ffffff;
+    --c-ridge: #ffffff;
+    --c-seam: #e3e9f2;
+    --c-fg: #0f1a33;
+    --c-ink: #0c1528;
+    --c-fog: #3b4862;
+    --c-mist: #66728c;
+    --c-neon: #0a6fd6;
+    --c-neon-soft: #0858ad;
+    --c-neon-deep: #3346d6;
+    --c-on-neon: #ffffff;
+    --c-hivis: #b35a00;
+    --c-hivis-deep: #8f4700;
+    --c-on-hivis: #ffffff;
+    --c-alarm: #d42f3f;
+    --c-alarm-soft: #b3202f;
+    --c-ok: #08825a;
+    --c-info: #3550c8;
+    --c-scrim: #03060d;
+    --c-gold: #9a5b00;
+    --c-glow-a: 22%;
+    --c-grid: rgb(15 26 51 / .045);
+    --c-card-shadow: 0 1px 2px rgb(15 26 51 / .05), 0 10px 28px -18px rgb(15 26 51 / .22);
+    --c-pop-shadow: 0 22px 50px -14px rgb(15 26 51 / .3), 0 0 0 1px rgb(15 26 51 / .07);
+    --c-field: #ffffff;
+    --c-field-line: rgb(15 26 51 / .15);
+    color-scheme: light;
+}
+
+/* ---------- Malam: hitam OLED, hangat, rendah cahaya biru ---------- */
+[data-theme='night'] {
+    --c-pit: #000000;
+    --c-bench: #0c0b0a;
+    --c-ridge: #161411;
+    --c-seam: #26211b;
+    --c-fg: #fff2df;
+    --c-ink: #ebe1d1;
+    --c-fog: #bcaf9b;
+    --c-mist: #8a7e6c;
+    --c-neon: #ffb15c;
+    --c-neon-soft: #ffd3a1;
+    --c-neon-deep: #e07b2e;
+    --c-on-neon: #1d0f02;
+    --c-hivis: #f2dc6b;
+    --c-hivis-deep: #c9a93a;
+    --c-on-hivis: #1a1503;
+    --c-alarm: #ff6f61;
+    --c-alarm-soft: #ffab9f;
+    --c-ok: #a7d46d;
+    --c-info: #e6b0c4;
+    --c-scrim: #000000;
+    --c-gold: #f2d27a;
+    --c-glow-a: 22%;
+    --c-grid: rgb(255 190 120 / .035);
+    --c-card-shadow: inset 0 1px 0 rgb(255 242 223 / .035);
+    --c-pop-shadow: 0 24px 60px -10px rgb(0 0 0 / .95), 0 0 0 1px rgb(255 242 223 / .07);
+    --c-field: rgb(255 242 223 / .035);
+    --c-field-line: rgb(255 242 223 / .11);
+    color-scheme: dark;
+}
+
+/* Varian khusus tema (jarang dipakai — utamakan token). Pulau .is-dark tidak ikut "light:". */
+@custom-variant light (&:where([data-theme='light'], [data-theme='light'] *):not(.is-dark, .is-dark *));
+@custom-variant night (&:where([data-theme='night'], [data-theme='night'] *));
+
 @layer base {
-    html { -webkit-tap-highlight-color: transparent; color-scheme: dark; }
+    html { -webkit-tap-highlight-color: transparent; }
     body { @apply bg-pit font-sans text-ink antialiased; }
+    /* Transisi lembut saat berganti tema (dimatikan bila pengguna memilih kurangi gerak) */
+    html.theme-anim, html.theme-anim * { transition: background-color .35s ease, border-color .35s ease, color .25s ease, fill .25s ease !important; }
     [x-cloak] { display: none !important; }
-    ::selection { background: rgb(61 255 142 / .35); color: #fff; }
-    :focus-visible { outline: 2px solid var(--color-neon); outline-offset: 2px; border-radius: 6px; }
+    ::selection { background: color-mix(in oklab, var(--c-neon) 32%, transparent); color: var(--c-ink); }
+    :focus-visible { outline: 2px solid var(--c-neon); outline-offset: 2px; border-radius: 6px; }
     input, select, textarea, button { font: inherit; }
     input[type='date']::-webkit-calendar-picker-indicator,
-    input[type='datetime-local']::-webkit-calendar-picker-indicator { filter: invert(.8); }
+    input[type='datetime-local']::-webkit-calendar-picker-indicator,
+    input[type='time']::-webkit-calendar-picker-indicator { opacity: .7; cursor: pointer; }
+    hr { border-color: color-mix(in oklab, var(--c-fg) 8%, transparent); }
+    /* Bilah gulir tipis yang mengikuti tema (desktop) */
+    * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--c-fg) 18%, transparent) transparent; }
 }
 
 @layer components {
-    /* Kontur bench tambang (SVG inline di layout) */
-    .contour { color: var(--color-neon); }
+    /* Kontur bench tambang (SVG inline) */
+    .contour { color: var(--c-neon); }
     .contour path { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; }
 
-    /* Header beranda */
+    /* Kisi halus ala layar kendali — dipakai di header/hero */
+    .grid-texture {
+        background-image:
+            linear-gradient(var(--c-grid) 1px, transparent 1px),
+            linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+        background-size: 28px 28px;
+        mask-image: radial-gradient(120% 90% at 80% 0%, #000 20%, transparent 75%);
+    }
+
+    /* Foto hero: gelap di atas (navigasi & sapaan), memudar ke warna halaman di bawah */
+    .hero-scrim { background: linear-gradient(180deg, color-mix(in oklab, var(--c-scrim) 72%, transparent) 0%, color-mix(in oklab, var(--c-scrim) 24%, transparent) 28%, color-mix(in oklab, var(--c-scrim) 50%, transparent) 52%, color-mix(in oklab, var(--c-scrim) 90%, transparent) 76%, var(--c-page) 94%); }
+    [data-theme='light'] .hero-scrim { background: linear-gradient(180deg, color-mix(in oklab, var(--c-scrim) 70%, transparent) 0%, color-mix(in oklab, var(--c-scrim) 26%, transparent) 28%, color-mix(in oklab, var(--c-scrim) 34%, transparent) 46%, color-mix(in oklab, var(--c-page) 72%, transparent) 70%, var(--c-page) 88%); }
+
+    /* Header beranda HP (selalu pulau gelap) */
     .pit-header {
         background:
-            radial-gradient(120% 90% at 85% -10%, rgb(61 255 142 / .28), transparent 60%),
-            radial-gradient(80% 70% at 0% 0%, rgb(15 168 90 / .35), transparent 70%),
-            linear-gradient(180deg, #0b2a1b 0%, #071a11 100%);
+            radial-gradient(110% 80% at 90% -10%, color-mix(in oklab, var(--c-neon) 34%, transparent), transparent 62%),
+            radial-gradient(90% 70% at -10% 0%, color-mix(in oklab, var(--c-neon-deep) 38%, transparent), transparent 70%),
+            linear-gradient(180deg, color-mix(in oklab, var(--c-ridge) 70%, var(--c-neon-deep) 12%) 0%, var(--c-pit) 100%);
     }
 
     .panel {
-        @apply rounded-[26px] border border-white/[0.07] bg-bench/90 backdrop-blur-xl;
-        box-shadow: 0 24px 48px -24px rgb(0 0 0 / .7), inset 0 1px 0 rgb(255 255 255 / .04);
+        @apply rounded-[26px] border border-fg/[0.08] bg-bench/90 backdrop-blur-xl;
+        box-shadow: var(--c-card-shadow);
     }
 
     /* Ikon aplikasi */
@@ -69,7 +219,7 @@
         @apply relative grid place-items-center rounded-full transition duration-200;
         background: radial-gradient(circle at 30% 25%, color-mix(in oklab, var(--app) 85%, white) 0%, var(--app) 45%, color-mix(in oklab, var(--app) 55%, black) 100%);
         box-shadow: 0 8px 22px -8px color-mix(in oklab, var(--app) 70%, transparent), inset 0 -3px 0 rgb(0 0 0 / .18);
-        color: color-mix(in oklab, var(--app) 18%, #04140c);
+        color: color-mix(in oklab, var(--app) 18%, #050a12);
     }
     .app-chip {
         @apply relative grid place-items-center rounded-2xl border transition duration-200;
@@ -77,57 +227,66 @@
         border-color: color-mix(in oklab, var(--app) 30%, transparent);
         color: var(--app);
     }
+    /* Warna merek aplikasi terlalu terang untuk latar putih: gelapkan sedikit */
+    .app-chip:where([data-theme='light'] *):not(:where(.is-dark *)) { color: color-mix(in oklab, var(--app) 62%, #0c1528); background: color-mix(in oklab, var(--app) 14%, white); }
     a:active .app-orb, a:active .app-chip, button:active .app-chip { transform: scale(.92); }
 
     .status-dot { @apply absolute h-2.5 w-2.5 rounded-full ring-2 ring-bench; }
-    .status-dot[data-s='up'] { background: var(--color-neon); }
-    .status-dot[data-s='down'] { background: var(--color-alarm); }
+    .status-dot[data-s='up'] { background: var(--c-ok); }
+    .status-dot[data-s='down'] { background: var(--c-alarm); }
     .status-dot[data-s='unknown'] { display: none; }
 
     .section-title { @apply font-display text-[1.15rem] font-semibold leading-tight text-ink; }
     .section-link { @apply inline-flex items-center gap-1 text-sm font-semibold text-neon hover:text-neon-soft; }
 
     /* Tombol */
-    .btn, .btn-neon, .btn-ghost, .btn-wa, .btn-hivis { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40; }
-    .btn-neon { @apply bg-neon text-[#04170d] hover:bg-neon-soft active:scale-[.98]; box-shadow: 0 10px 30px -10px rgb(61 255 142 / .65); }
-    .btn-ghost { @apply border border-white/10 bg-white/[0.04] text-ink hover:bg-white/[0.08]; }
-    .btn-wa { @apply border border-neon/30 bg-neon/10 text-neon-soft hover:bg-neon/20; }
-    .btn-hivis { @apply bg-hivis text-[#1a1203] hover:brightness-110 active:scale-[.98]; box-shadow: 0 10px 30px -10px rgb(255 194 61 / .7); }
+    .btn, .btn-neon, .btn-ghost, .btn-wa, .btn-hivis, .btn-danger { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40; }
+    .btn-neon {
+        @apply text-on-neon active:scale-[.98];
+        background: linear-gradient(135deg, var(--c-neon) 0%, color-mix(in oklab, var(--c-neon) 55%, var(--c-neon-deep)) 100%);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 10px 28px -12px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent);
+    }
+    .btn-neon:hover { filter: brightness(1.08) saturate(1.05); }
+    .btn-ghost { @apply border border-fg/[0.12] bg-fg/[0.04] text-ink hover:border-fg/20 hover:bg-fg/[0.08]; }
+    .btn-wa { @apply border border-ok/30 bg-ok/10 text-ok hover:bg-ok/20; }
+    .btn-hivis { @apply bg-hivis text-on-hivis hover:brightness-110 active:scale-[.98]; box-shadow: 0 10px 28px -12px color-mix(in oklab, var(--c-hivis) var(--c-glow-a), transparent); }
+    .btn-danger { @apply bg-alarm text-white hover:brightness-110 active:scale-[.98]; }
 
     /* Input */
-    .field { @apply block w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3 text-[15px] text-ink placeholder:text-mist/60 transition focus:border-neon/60 focus:bg-white/[0.06] focus:outline-none focus:ring-4 focus:ring-neon/10; }
-    /* Dropdown: daftar pilihan bawaan browser (Windows/Android) memakai latar select sendiri —
-       latar transparan membuat teks terang di atas latar putih, jadi beri warna padat */
-    select.field { background-color: var(--color-bench); color-scheme: dark; }
-    select.field:focus { background-color: var(--color-ridge); }
-    select option, select optgroup { background-color: var(--color-bench); color: var(--color-ink); }
-    select option:checked { background-color: var(--color-seam); color: var(--color-neon); }
-    select option:disabled { color: var(--color-mist); }
+    .field { @apply block w-full rounded-2xl border px-4 py-3 text-[15px] text-ink placeholder:text-mist/70 transition focus:border-neon/60 focus:outline-none focus:ring-4 focus:ring-neon/15;
+        background-color: var(--c-field); border-color: var(--c-field-line); }
+    .field:hover:not(:focus) { border-color: color-mix(in oklab, var(--c-fg) 22%, transparent); }
+    /* Dropdown: latar padat agar daftar pilihan bawaan browser (Windows/Android) tetap terbaca */
+    select.field { background-color: var(--c-bench); }
+    select.field:focus { background-color: var(--c-ridge); }
+    select option, select optgroup { background-color: var(--c-bench); color: var(--c-ink); }
+    select option:checked { background-color: var(--c-seam); color: var(--c-neon); }
+    select option:disabled { color: var(--c-mist); }
     .label { @apply mb-1.5 block text-sm font-medium text-fog; }
     .error { @apply mt-1.5 flex items-start gap-1.5 text-sm text-alarm; }
 
     /* PIN */
-    .pin-cell { @apply grid h-14 w-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] font-display text-2xl text-ink transition; }
-    .pin-cell[data-filled='1'] { @apply border-neon/60 bg-neon/10; box-shadow: 0 0 18px -4px rgb(61 255 142 / .6); }
-    .pin-key { @apply grid h-16 place-items-center rounded-2xl font-display text-[1.6rem] font-medium text-ink transition select-none hover:bg-white/[0.05] active:scale-95 active:bg-neon/15; }
+    .pin-cell { @apply grid h-14 w-11 place-items-center rounded-2xl border font-display text-2xl text-ink transition; background-color: var(--c-field); border-color: var(--c-field-line); }
+    .pin-cell[data-filled='1'] { @apply border-neon/60 bg-neon/10; box-shadow: 0 0 18px -4px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
+    .pin-key { @apply grid h-16 place-items-center rounded-2xl font-display text-[1.6rem] font-medium text-ink transition select-none hover:bg-fg/[0.05] active:scale-95 active:bg-neon/15; }
 
-    /* Navigasi bawah */
+    /* Navigasi bawah (HP) */
     .tabbar {
-        @apply fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-white/[0.07] bg-pit/90 backdrop-blur-xl;
+        @apply fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-fg/[0.08] bg-pit/88 backdrop-blur-xl;
         padding-bottom: env(safe-area-inset-bottom);
     }
     .tab { @apply relative flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-2 text-[11px] font-medium text-mist transition; }
     .tab i { @apply text-[22px] leading-none; }
     .tab[aria-current='page'] { @apply text-neon; }
-    .tab[aria-current='page']::before { content: ''; @apply absolute top-0 h-[3px] w-8 rounded-b-full bg-neon; box-shadow: 0 0 12px var(--color-neon); }
+    .tab[aria-current='page']::before { content: ''; @apply absolute top-0 h-[3px] w-8 rounded-b-full bg-neon; box-shadow: 0 0 12px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
 
     .badge-count { @apply absolute -top-1 -right-2 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-alarm px-1 text-[10px] font-bold text-white ring-2 ring-pit; }
 
     /* Pita peringatan darurat */
-    .hazard { background: repeating-linear-gradient(-45deg, var(--color-hivis) 0 10px, #111 10px 20px); }
+    .hazard { background: repeating-linear-gradient(-45deg, #ffc23d 0 10px, #111 10px 20px); }
 
     /* Kartu kampanye */
-    .campaign-card { @apply relative block shrink-0 snap-start overflow-hidden rounded-[22px] border border-white/[0.08] bg-ridge; }
+    .campaign-card { @apply relative block shrink-0 snap-start overflow-hidden rounded-[22px] border border-fg/[0.08] bg-ridge; }
     .campaign-card img { @apply h-full w-full object-cover transition duration-500; }
     .campaign-card:hover img { transform: scale(1.03); }
 
@@ -135,27 +294,55 @@
     .scroller::-webkit-scrollbar { display: none; }
 
     /* Admin */
-    .a-card { @apply rounded-2xl border border-white/[0.07] bg-bench; }
+    .a-card { @apply rounded-2xl border border-fg/[0.08] bg-bench; box-shadow: var(--c-card-shadow); }
     .a-th { @apply px-4 py-3 text-left text-xs font-semibold text-mist; }
-    .a-td { @apply border-t border-white/[0.05] px-4 py-3 align-middle text-sm; }
+    .a-td { @apply border-t border-fg/[0.06] px-4 py-3 align-middle text-sm; }
     .chip, .chip-tayang, .chip-terjadwal, .chip-berakhir, .chip-nonaktif, .chip-info, .chip-penting, .chip-darurat { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
-    .chip-tayang { @apply bg-neon/15 text-neon; }
-    .chip-terjadwal { @apply bg-sky-400/15 text-sky-300; }
-    .chip-berakhir { @apply bg-white/10 text-mist; }
-    .chip-nonaktif { @apply bg-alarm/15 text-red-300; }
-    .chip-info { @apply bg-sky-400/15 text-sky-300; }
+    .chip-tayang { @apply bg-ok/15 text-ok; }
+    .chip-terjadwal { @apply bg-info/15 text-info; }
+    .chip-berakhir { @apply bg-fg/10 text-mist; }
+    .chip-nonaktif { @apply bg-alarm/15 text-alarm-soft; }
+    .chip-info { @apply bg-info/15 text-info; }
     .chip-penting { @apply bg-hivis/15 text-hivis; }
-    .chip-darurat { @apply bg-alarm/20 text-red-300; }
-    .side-link { @apply flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-fog transition hover:bg-white/[0.05] hover:text-ink; }
-    .side-link i { @apply text-lg text-mist; }
+    .chip-darurat { @apply bg-alarm/20 text-alarm-soft; }
+    .side-link { @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-fog transition hover:bg-fg/[0.05] hover:text-ink; }
+    .side-link i { @apply text-lg text-mist transition; }
+    .side-link:hover i { @apply text-fog; }
     .side-link[aria-current='page'] { @apply bg-neon/10 text-neon; }
     .side-link[aria-current='page'] i { @apply text-neon; }
-    .menu-item { @apply flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-fog transition hover:bg-white/[0.06] hover:text-ink; }
+    .side-link[aria-current='page']::before { content: ''; @apply absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-full bg-neon; box-shadow: 0 0 10px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
+    .menu-item { @apply flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-fog transition hover:bg-fg/[0.06] hover:text-ink; }
     .menu-item i { @apply text-lg; }
-    .exam-check { @apply h-[18px] w-[18px] cursor-pointer appearance-none rounded-md border border-white/25 bg-white/[0.03] transition checked:border-neon checked:bg-neon indeterminate:border-neon indeterminate:bg-neon/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon/20;
+    .exam-check { @apply h-[18px] w-[18px] cursor-pointer appearance-none rounded-md border border-fg/25 bg-fg/[0.03] transition checked:border-neon checked:bg-neon indeterminate:border-neon indeterminate:bg-neon/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon/20;
         background-position: center; background-repeat: no-repeat; background-size: 12px; }
-    .exam-check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2304170d'%3E%3Cpath d='M10 15.17 19.19 6l1.41 1.41L10 18 3.64 11.64l1.41-1.41z'/%3E%3C/svg%3E"); }
-    .icon-btn { @apply grid h-9 w-9 place-items-center rounded-xl text-mist transition hover:bg-white/[0.06] hover:text-ink; }
+    .exam-check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2303111f'%3E%3Cpath d='M10 15.17 19.19 6l1.41 1.41L10 18 3.64 11.64l1.41-1.41z'/%3E%3C/svg%3E"); }
+    .exam-check:checked:where([data-theme='light'] *):not(:where(.is-dark *)) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M10 15.17 19.19 6l1.41 1.41L10 18 3.64 11.64l1.41-1.41z'/%3E%3C/svg%3E"); }
+    .icon-btn { @apply grid h-9 w-9 place-items-center rounded-xl text-mist transition hover:bg-fg/[0.06] hover:text-ink; }
+
+    /* Warna pilihan pengguna (jenis kegiatan, level poin): digelapkan di tema Terang agar terbaca */
+    .tint { --tint-ink: var(--tint); color: var(--tint-ink); }
+    .tint:where([data-theme='light'] *):not(:where(.is-dark *)) { --tint-ink: color-mix(in oklab, var(--tint) 58%, #0c1528); }
+    .tint-bg { background: color-mix(in oklab, var(--tint) 16%, transparent); }
+
+    /* Kotak centang & radio bawaan ikut warna aksen */
+    input[type='checkbox'], input[type='radio'] { accent-color: var(--c-neon); }
+
+    /* Pilihan tema */
+    .theme-opt { @apply flex flex-col items-center gap-2 rounded-2xl border border-fg/[0.1] p-2.5 text-xs font-semibold text-fog transition hover:border-fg/25 hover:text-ink; }
+    .theme-opt[aria-checked='true'] { @apply border-neon/70 bg-neon/[0.08] text-neon; box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-neon) 40%, transparent); }
+    .theme-swatch { @apply relative h-12 w-full overflow-hidden rounded-xl border border-black/10; }
+
+    /* Segmen (pilihan kecil berdampingan) */
+    .seg { @apply flex rounded-xl bg-fg/[0.05] p-1; }
+    .seg > * { @apply flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-mist transition hover:text-ink; }
+    .seg > [aria-checked='true'], .seg > [aria-current] { @apply bg-bench text-ink; box-shadow: var(--c-card-shadow), 0 0 0 1px color-mix(in oklab, var(--c-fg) 8%, transparent); }
+
+    /* Kerangka saat memuat ulang hasil saringan */
+    .live-busy { position: relative; }
+    .live-busy > * { transition: opacity .2s; opacity: .55; }
+    .live-bar { position: absolute; left: 0; right: 0; top: 0; height: 2px; overflow: hidden; border-radius: 9999px; }
+    .live-bar::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, var(--c-neon), transparent); animation: live-bar 1s ease-in-out infinite; }
+    @keyframes live-bar { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 }
 
 /* Masuk bertahap: ikon aplikasi muncul berurutan sekali saat beranda dibuka */
@@ -166,14 +353,14 @@
 @keyframes scan { 0%, 100% { top: 8%; } 50% { top: 92%; } }
 .scan-line { animation: scan 2.4s ease-in-out infinite; }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
-.checkin-pop { animation: pop .6s var(--ease-snap) both; box-shadow: 0 0 0 10px rgb(61 255 142 / .12), 0 0 60px rgb(61 255 142 / .45); }
-@keyframes arrive { from { background: rgb(61 255 142 / .18); } to { background: transparent; } }
+.checkin-pop { animation: pop .6s var(--ease-snap) both; box-shadow: 0 0 0 10px color-mix(in oklab, var(--c-ok) 14%, transparent), 0 0 60px color-mix(in oklab, var(--c-ok) var(--c-glow-a), transparent); }
+@keyframes arrive { from { background: color-mix(in oklab, var(--c-neon) 18%, transparent); } to { background: transparent; } }
 .arrive { animation: arrive 3.5s ease-out; }
 
 @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
 .ticker-sweep::after {
     content: ''; position: absolute; inset: 0;
-    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .08), transparent);
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c-fg) 8%, transparent), transparent);
     animation: sweep 3.5s ease-in-out infinite;
 }
 
@@ -216,13 +403,13 @@
 .radar-ring:nth-child(2) { animation-delay: .8s; }
 .radar-ring:nth-child(3) { animation-delay: 1.6s; }
 @keyframes radar { 0% { transform: scale(.35); opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
-.area-vertex { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9999px; background: #06120d; border: 2px solid #3dff8e; color: #3dff8e; font: 700 11px/1 'Chakra Petch', sans-serif; box-shadow: 0 0 0 3px rgb(61 255 142 / .2); }
-.leaflet-container.leaflet-container { background: #0c1d16; font-family: inherit; }
-.leaflet-tooltip.area-label { background: rgb(6 18 13 / .75); border: 1px solid rgb(255 255 255 / .15); color: #e6f2ec; font: 600 11px/1.2 'Chakra Petch', sans-serif; padding: 2px 6px; box-shadow: none; border-radius: 6px; }
+.area-vertex { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9999px; background: var(--c-pit); border: 2px solid var(--c-neon); color: var(--c-neon); font: 700 11px/1 'Chakra Petch', sans-serif; box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-neon) 22%, transparent); }
+.leaflet-container.leaflet-container { background: var(--c-bench); font-family: inherit; }
+.leaflet-tooltip.area-label { background: rgb(3 6 13 / .78); border: 1px solid rgb(255 255 255 / .15); color: #eef3fb; font: 600 11px/1.2 'Chakra Petch', sans-serif; padding: 2px 6px; box-shadow: none; border-radius: 6px; }
 .leaflet-tooltip.area-label::before { display: none; }
-.leaflet-control-attribution { background: rgb(6 18 13 / .7) !important; color: #9fb5aa !important; font-size: 10px; }
-.leaflet-control-attribution a { color: #9fb5aa !important; }
-.leaflet-bar a { background: #0c1d16 !important; color: #e6f2ec !important; border-color: rgb(255 255 255 / .08) !important; }
+.leaflet-control-attribution { background: rgb(3 6 13 / .7) !important; color: #a8b3c9 !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #a8b3c9 !important; }
+.leaflet-bar a { background: var(--c-bench) !important; color: var(--c-ink) !important; border-color: color-mix(in oklab, var(--c-fg) 10%, transparent) !important; }
 @media (prefers-reduced-motion: reduce) { .radar-ring { animation: none; opacity: .3; } }
 
 /* ---------- Desktop: foto hero ---------- */
@@ -239,34 +426,34 @@
 
 /* ---------- Ujian Event ---------- */
 .exam-medal { display: grid; place-items: center; flex-shrink: 0; width: 56px; height: 56px; border-radius: 18px; font-size: 30px; color: #1a1203;
-    background: radial-gradient(120% 120% at 30% 20%, #ffe29a 0%, var(--color-hivis) 45%, var(--color-hivis-deep) 100%);
+    background: radial-gradient(120% 120% at 30% 20%, #ffe29a 0%, #ffc23d 45%, #d98b00 100%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / .55), 0 10px 26px -10px rgb(255 194 61 / .8); }
 .exam-card-glow { position: absolute; inset: 0; pointer-events: none;
-    background: radial-gradient(70% 90% at 0% 0%, rgb(255 194 61 / .16), transparent 60%), radial-gradient(50% 60% at 100% 100%, rgb(61 255 142 / .08), transparent); }
-.exam-card-glow::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, rgb(255 226 154 / .1) 50%, transparent 65%); animation: sweep 4.5s ease-in-out infinite; }
+    background: radial-gradient(70% 90% at 0% 0%, color-mix(in oklab, var(--c-hivis) 16%, transparent), transparent 60%), radial-gradient(50% 60% at 100% 100%, color-mix(in oklab, var(--c-neon) 9%, transparent), transparent); }
+.exam-card-glow::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 35%, color-mix(in oklab, var(--c-hivis) 10%, transparent) 50%, transparent 65%); animation: sweep 4.5s ease-in-out infinite; }
 
 /* Ruang ujian */
-.exam-opt { @apply relative flex w-full items-start gap-3.5 rounded-2xl border border-white/10 bg-white/[0.03] p-3.5 text-left transition; }
+.exam-opt { @apply relative flex w-full items-start gap-3.5 rounded-2xl border border-fg/[0.12] bg-fg/[0.03] p-3.5 text-left transition; }
 /* Hanya perangkat dengan mouse: di HP sentuhan meninggalkan efek hover di soal berikutnya */
-@media (hover: hover) { .exam-opt:hover { @apply border-white/20 bg-white/[0.05]; } }
-.exam-opt[aria-checked='true'] { @apply border-neon/70 bg-neon/[0.09]; box-shadow: 0 0 0 1px rgb(61 255 142 / .35), 0 12px 30px -16px rgb(61 255 142 / .6); }
-.exam-opt .letter { @apply grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/15 font-display text-[15px] font-bold text-fog transition; }
-.exam-opt[aria-checked='true'] .letter { @apply border-neon bg-neon text-[#04170d]; }
+@media (hover: hover) { .exam-opt:hover { @apply border-fg/20 bg-fg/[0.05]; } }
+.exam-opt[aria-checked='true'] { @apply border-neon/70 bg-neon/[0.09]; box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-neon) 35%, transparent), 0 12px 30px -16px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
+.exam-opt .letter { @apply grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-fg/15 font-display text-[15px] font-bold text-fog transition; }
+.exam-opt[aria-checked='true'] .letter { @apply border-neon bg-neon text-on-neon; }
 /* Garis penanda "lanjut otomatis" di bawah pilihan yang dipilih (selaras jeda 450 ms di exam.js) */
-.advance-bar { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 9999px; background: var(--color-neon); transform-origin: left; animation: advance .45s linear both; box-shadow: 0 0 10px var(--color-neon); }
+.advance-bar { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 3px; border-radius: 9999px; background: var(--c-neon); transform-origin: left; animation: advance .45s linear both; box-shadow: 0 0 10px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
 @keyframes advance { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .nav-cell { @apply relative grid aspect-square place-items-center rounded-xl border font-display text-[15px] font-semibold transition; }
-.nav-cell[data-s='empty'] { @apply border-white/10 bg-white/[0.03] text-mist; }
+.nav-cell[data-s='empty'] { @apply border-fg/[0.12] bg-fg/[0.03] text-mist; }
 .nav-cell[data-s='done'] { @apply border-neon/40 bg-neon/15 text-neon; }
 .nav-cell[data-s='flag'] { @apply border-hivis/50 bg-hivis/15 text-hivis; }
-.nav-cell[aria-current='true'] { box-shadow: 0 0 0 2px var(--color-pit), 0 0 0 4px var(--color-ink); }
+.nav-cell[aria-current='true'] { box-shadow: 0 0 0 2px var(--c-pit), 0 0 0 4px var(--c-ink); }
 @keyframes q-in-r { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
 @keyframes q-in-l { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: none; } }
 .q-in-r { animation: q-in-r .28s var(--ease-snap) both; }
 .q-in-l { animation: q-in-l .28s var(--ease-snap) both; }
-@keyframes timer-pulse { 50% { box-shadow: 0 0 0 6px rgb(255 93 93 / 0); } 0%, 100% { box-shadow: 0 0 0 0 rgb(255 93 93 / .55); } }
+@keyframes timer-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in oklab, var(--c-alarm) 0%, transparent); } 0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--c-alarm) 55%, transparent); } }
 .timer-alarm { animation: timer-pulse 1s ease-out infinite; }
-.code-cell { @apply h-16 w-full rounded-2xl border border-white/15 bg-white/[0.04] text-center font-display text-[1.7rem] font-bold tracking-[.32em] text-ink uppercase placeholder:tracking-normal placeholder:text-mist/50 transition focus:border-hivis/70 focus:outline-none focus:ring-4 focus:ring-hivis/15; }
+.code-cell { @apply h-16 w-full rounded-2xl border border-fg/15 bg-fg/[0.04] text-center font-display text-[1.7rem] font-bold tracking-[.32em] text-ink uppercase placeholder:tracking-normal placeholder:text-mist/50 transition focus:border-hivis/70 focus:outline-none focus:ring-4 focus:ring-hivis/15; }
 @keyframes score-ring { from { stroke-dashoffset: var(--len); } }
 .score-ring { animation: score-ring 1.4s var(--ease-snap) both; }
 @media (prefers-reduced-motion: reduce) { .exam-card-glow::after, .q-in-r, .q-in-l, .timer-alarm, .score-ring, .advance-bar { animation: none !important; } }

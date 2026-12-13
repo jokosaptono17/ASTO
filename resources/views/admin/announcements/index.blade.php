@@ -5,7 +5,7 @@
 
     <div class="a-card overflow-hidden">
         @forelse ($announcements as $a)
-            <a href="{{ route('admin.announcements.edit', $a) }}" class="flex items-start gap-4 border-b border-white/[0.05] p-4 last:border-0 hover:bg-white/[0.02]">
+            <a href="{{ route('admin.announcements.edit', $a) }}" class="flex items-start gap-4 border-b border-fg/[0.05] p-4 last:border-0 hover:bg-fg/[0.02]">
                 <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl {{ $a->level === 'darurat' ? 'bg-alarm/15 text-alarm' : ($a->level === 'penting' ? 'bg-hivis/15 text-hivis' : 'bg-neon/10 text-neon') }}">
                     <i class="{{ \App\Models\Announcement::LEVELS[$a->level]['icon'] }} text-xl"></i>
                 </span>

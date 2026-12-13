@@ -73,9 +73,10 @@
 @endphp
 <body class="min-h-svh bg-pit" x-data="{ menu: false }" @keydown.window.prevent.ctrl.k="$dispatch('palette-open')" @keydown.window.prevent.meta.k="$dispatch('palette-open')">
     {{-- Bilah atas (HP) --}}
-    <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-white/[0.06] bg-pit/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+    <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-fg/[0.06] bg-pit/90 px-4 py-3 backdrop-blur-xl lg:hidden">
         <button type="button" @click="menu = true" class="icon-btn -ml-1" aria-label="Buka menu"><i class="ri-menu-2-line text-2xl"></i></button>
         <span class="grow font-display text-lg font-semibold">{{ $heading ?? $title }}</span>
+        <x-theme-menu />
         <a href="{{ route('home') }}" class="icon-btn" aria-label="Ke portal"><i class="ri-home-5-line text-xl"></i></a>
     </header>
 
@@ -83,7 +84,7 @@
 
     {{-- Menu samping --}}
     <aside :class="menu ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col border-r border-white/[0.06] bg-bench transition-transform lg:translate-x-0">
+           class="is-dark fixed inset-y-0 left-0 z-50 flex w-[264px] flex-col border-r border-fg/[0.06] bg-bench transition-transform lg:translate-x-0">
         <div class="relative overflow-hidden px-5 pt-6 pb-6">
             <img src="{{ $hero['src'] }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-45">
             <div class="absolute inset-0 bg-gradient-to-b from-bench/40 via-bench/70 to-bench"></div>
@@ -123,10 +124,10 @@
                 @endif
             @endforeach
         </nav>
-        <div class="border-t border-white/[0.06] p-3">
+        <div class="border-t border-fg/[0.06] p-3">
             <a href="{{ route('home') }}" class="side-link"><i class="ri-smartphone-line"></i>Lihat portal</a>
-            <div class="mt-2 flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
-                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon font-display text-sm font-bold text-[#04170d]">{{ $user->initials() }}</span>
+            <div class="mt-2 flex items-center gap-3 rounded-xl bg-fg/[0.03] px-3 py-2.5">
+                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon font-display text-sm font-bold text-on-neon">{{ $user->initials() }}</span>
                 <span class="min-w-0 grow leading-tight">
                     <span class="block truncate text-sm font-semibold">{{ $user->displayName() }}</span>
                     <span class="block text-xs text-mist">{{ $user->roleLabel() }}</span>
@@ -138,23 +139,24 @@
 
     <main class="lg:pl-[264px]">
         {{-- Bilah atas (desktop) --}}
-        <div class="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-white/[0.06] bg-pit/80 px-8 backdrop-blur-xl lg:flex">
+        <div class="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-fg/[0.06] bg-pit/80 px-8 backdrop-blur-xl lg:flex">
             <nav class="flex min-w-0 items-center gap-1.5 text-sm text-mist" aria-label="Jejak navigasi">
                 <a href="{{ $user->canManageContent() ? route('admin.dashboard') : route('admin.attendance.index') }}" class="hover:text-ink">Panel</a>
                 <i class="ri-arrow-right-s-line"></i><span class="truncate text-fog">{{ $heading ?? $title }}</span>
             </nav>
-            <button type="button" @click="$dispatch('palette-open')" class="mx-auto flex h-10 w-full max-w-[420px] items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-mist transition hover:border-neon/40 hover:text-fog">
+            <button type="button" @click="$dispatch('palette-open')" class="mx-auto flex h-10 w-full max-w-[420px] items-center gap-3 rounded-xl border border-fg/10 bg-fg/[0.04] px-3.5 text-sm text-mist transition hover:border-neon/40 hover:text-fog">
                 <i class="ri-search-line text-lg"></i><span class="grow text-left">Cari menu, pengguna, aplikasi…</span>
-                <kbd class="rounded-md border border-white/15 px-1.5 py-0.5 font-display text-[11px]">Ctrl K</kbd>
+                <kbd class="rounded-md border border-fg/15 px-1.5 py-0.5 font-display text-[11px]">Ctrl K</kbd>
             </button>
             <div class="flex shrink-0 items-center gap-2">
                 @if ($liveSessions)
                     <a href="{{ route('admin.attendance.index') }}" class="flex items-center gap-2 rounded-full bg-neon/12 px-3 py-1.5 text-sm font-semibold text-neon ring-1 ring-neon/30 transition hover:bg-neon/20">
-                        <span class="h-2 w-2 animate-pulse rounded-full bg-neon shadow-[0_0_8px_var(--color-neon)]"></span>{{ $liveSessions }} absen dibuka
+                        <span class="h-2 w-2 animate-pulse rounded-full bg-neon shadow-[0_0_8px_var(--c-neon)]"></span>{{ $liveSessions }} absen dibuka
                     </a>
                 @endif
+                <x-theme-menu class="grid h-10 w-10 place-items-center rounded-xl border border-fg/10 text-fog transition hover:bg-fg/[0.06] hover:text-ink" />
                 <a href="{{ route('home') }}" class="btn-ghost !min-h-10 !px-3.5 text-sm"><i class="ri-external-link-line"></i> Portal</a>
-                <span class="grid h-9 w-9 place-items-center rounded-full bg-neon font-display text-sm font-bold text-[#04170d]" title="{{ $user->displayName() }} · {{ $user->roleLabel() }}">{{ $user->initials() }}</span>
+                <span class="grid h-9 w-9 place-items-center rounded-full bg-neon font-display text-sm font-bold text-on-neon" title="{{ $user->displayName() }} · {{ $user->roleLabel() }}">{{ $user->initials() }}</span>
             </div>
         </div>
 
@@ -188,17 +190,17 @@
     <template x-teleport="body">
         <div x-data="adminPalette(@js($palette), @js(array_values($search)))" @palette-open.window="show()" x-show="open" x-cloak @keydown.escape.window="open = false"
              class="fixed inset-0 z-[60] flex items-start justify-center bg-black/60 px-4 pt-[12vh] backdrop-blur-sm" @click.self="open = false">
-            <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-white/10 bg-bench shadow-2xl shadow-black/60" @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go()">
-                <div class="flex items-center gap-3 border-b border-white/[0.07] px-4">
+            <div class="w-full max-w-xl overflow-hidden rounded-2xl border border-fg/10 bg-bench shadow-2xl shadow-black/60" @keydown.down.prevent="move(1)" @keydown.up.prevent="move(-1)" @keydown.enter.prevent="go()">
+                <div class="flex items-center gap-3 border-b border-fg/[0.07] px-4">
                     <i class="ri-search-line text-xl text-mist"></i>
                     <input x-ref="q" x-model="q" @input="cursor = 0" type="text" placeholder="Ketik menu, aksi, NRP, atau nama aplikasi…" class="h-14 grow bg-transparent text-[15px] outline-none placeholder:text-mist">
-                    <kbd class="rounded-md border border-white/15 px-1.5 py-0.5 font-display text-[11px] text-mist">Esc</kbd>
+                    <kbd class="rounded-md border border-fg/15 px-1.5 py-0.5 font-display text-[11px] text-mist">Esc</kbd>
                 </div>
                 <ul class="max-h-[50vh] overflow-y-auto p-2">
                     <template x-for="(item, i) in items" :key="item.href + item.label">
                         <li>
                             <p x-show="i === 0 || items[i - 1].group !== item.group" class="px-3 pt-2 pb-1 text-[11px] font-semibold text-mist/70" x-text="item.group"></p>
-                            <a :href="item.href" @mouseenter="cursor = i" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm" :class="cursor === i ? 'bg-neon/12 text-neon' : 'text-fog'">
+                            <a :href="item.href" @mouseenter="cursor = i" @click="if (item.theme) { $event.preventDefault(); cursor = i; go() }" class="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm" :class="cursor === i ? 'bg-neon/12 text-neon' : 'text-fog'">
                                 <i :class="item.icon" class="text-lg"></i><span class="grow" x-html="item.html || item.label"></span>
                                 <i x-show="cursor === i" class="ri-corner-down-left-line text-mist"></i>
                             </a>
@@ -206,7 +208,7 @@
                     </template>
                     <li x-show="!items.length" class="px-3 py-6 text-center text-sm text-mist">Tidak ada yang cocok.</li>
                 </ul>
-                <div class="flex items-center gap-4 border-t border-white/[0.07] px-4 py-2.5 text-[11px] text-mist">
+                <div class="flex items-center gap-4 border-t border-fg/[0.07] px-4 py-2.5 text-[11px] text-mist">
                     <span><kbd class="font-display">↑↓</kbd> pilih</span><span><kbd class="font-display">Enter</kbd> buka</span><span class="ml-auto">{{ $siteName }} · Panel</span>
                 </div>
             </div>

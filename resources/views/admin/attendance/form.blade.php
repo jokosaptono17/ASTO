@@ -16,9 +16,9 @@
                     <label class="label">Jenis kegiatan</label>
                     <div class="grid gap-2 sm:grid-cols-3">
                         @foreach ($types as $t)
-                            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition" :class="type === '{{ $t->id }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-white/10 hover:border-white/20'">
+                            <label class="flex cursor-pointer items-center gap-3 rounded-2xl border p-3 transition" :class="type === '{{ $t->id }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-fg/10 hover:border-fg/20'">
                                 <input type="radio" name="attendance_type_id" value="{{ $t->id }}" x-model="type" class="sr-only">
-                                <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg" style="background: color-mix(in oklab, {{ $t->color }} 16%, transparent); color: {{ $t->color }}"><i class="{{ $t->icon }} text-lg"></i></span>
+                                <span class="tint tint-bg grid h-9 w-9 shrink-0 place-items-center rounded-lg" style="--tint: {{ $t->color }}"><i class="{{ $t->icon }} text-lg"></i></span>
                                 <span class="text-sm font-semibold">{{ $t->name }}</span>
                             </label>
                         @endforeach
@@ -67,7 +67,7 @@
                     @foreach ($departments as $d)
                         <label class="cursor-pointer">
                             <input type="checkbox" name="target_departments[]" value="{{ $d }}" @checked(in_array($d, $targets)) class="peer sr-only">
-                            <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">
+                            <span class="inline-flex items-center gap-1.5 rounded-full border border-fg/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">
                                 {{ $d }}
                             </span>
                         </label>
@@ -90,7 +90,7 @@
                 <div>
                     <div class="grid gap-2 sm:grid-cols-3">
                 @foreach (['gps' => ['QR tempel + GPS', 'Peserta absen dari QR absensi / beranda, posisi harus di area. Disarankan.', 'ri-map-pin-2-line'], 'qr' => ['QR layar + GPS', 'Ditambah QR di TV yang berganti tiap 30 detik. Paling ketat.', 'ri-qr-code-line'], 'open' => ['Tanpa cek lokasi', 'Untuk kegiatan di luar area (mis. online).', 'ri-smartphone-line']] as $k => [$label, $hint, $icon])
-                        <label class="flex cursor-pointer gap-3 rounded-2xl border p-3.5 transition" :class="mode === '{{ $k }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-white/10'">
+                        <label class="flex cursor-pointer gap-3 rounded-2xl border p-3.5 transition" :class="mode === '{{ $k }}' ? 'border-neon/60 bg-neon/[0.07]' : 'border-fg/10'">
                             <input type="radio" name="checkin_mode" value="{{ $k }}" x-model="mode" class="sr-only">
                             <i class="{{ $icon }} text-2xl" :class="mode === '{{ $k }}' ? 'text-neon' : 'text-mist'"></i>
                             <span class="leading-tight"><span class="block text-sm font-semibold">{{ $label }}</span><span class="text-xs text-mist">{{ $hint }}</span></span>
@@ -107,7 +107,7 @@
                             @foreach ($areas as $a)
                                 <label class="cursor-pointer">
                                     <input type="checkbox" name="location_ids[]" value="{{ $a->id }}" @checked(in_array($a->id, $areaIds, true)) class="peer sr-only">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">
+                                    <span class="inline-flex items-center gap-1.5 rounded-full border border-fg/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-neon/60 peer-checked:bg-neon/10 peer-checked:text-neon">
                                         <i class="ri-map-pin-2-line"></i>{{ $a->name }} @unless ($a->isMapped()) <span class="text-[11px] text-hivis">belum dipetakan</span> @endunless
                                     </span>
                                 </label>
@@ -146,7 +146,7 @@
         <aside class="lg:sticky lg:top-8 lg:self-start">
             <p class="label">Garis waktu absen</p>
             <div class="a-card p-5">
-                <ol class="relative space-y-5 border-l border-white/10 pl-5">
+                <ol class="relative space-y-5 border-l border-fg/10 pl-5">
                     <li><span class="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full bg-neon"></span><p class="font-display text-lg font-semibold" x-text="fmt(-before)"></p><p class="text-xs text-mist">Absen dibuka</p></li>
                     <li><span class="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full bg-ink"></span><p class="font-display text-lg font-semibold" x-text="fmt(0)"></p><p class="text-xs text-mist">Kegiatan mulai</p></li>
                     <li x-show="late !== '' && late !== null"><span class="absolute -left-[5px] mt-1.5 h-2.5 w-2.5 rounded-full bg-hivis"></span><p class="font-display text-lg font-semibold" x-text="fmt(Number(late))"></p><p class="text-xs text-mist">Setelah ini dihitung terlambat</p></li>
@@ -157,9 +157,9 @@
     </form>
 
     @if ($session->exists)
-        <form method="POST" action="{{ route('admin.attendance.destroy', $session) }}" class="mt-8 max-w-5xl border-t border-white/[0.06] pt-5" onsubmit="return confirm('Hapus sesi ini beserta daftar hadirnya?')">
+        <form method="POST" action="{{ route('admin.attendance.destroy', $session) }}" class="mt-8 max-w-5xl border-t border-fg/[0.06] pt-5" onsubmit="return confirm('Hapus sesi ini beserta daftar hadirnya?')">
             @csrf @method('DELETE')
-            <button class="inline-flex items-center gap-2 text-sm font-semibold text-red-300"><i class="ri-delete-bin-line text-lg"></i> Hapus sesi</button>
+            <button class="inline-flex items-center gap-2 text-sm font-semibold text-alarm-soft"><i class="ri-delete-bin-line text-lg"></i> Hapus sesi</button>
         </form>
     @endif
 </x-layouts.admin>

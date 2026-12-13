@@ -7,11 +7,11 @@
     <input name="link_label" value="{{ $faq->link_label }}" maxlength="40" placeholder="Label tombol (opsional)" class="field !py-2.5 text-sm">
     <input name="link_url" value="{{ $faq->link_url }}" maxlength="500" placeholder="https://… atau /aplikasi" class="field !py-2.5 text-sm">
     <div class="flex flex-wrap items-center gap-3 sm:col-span-2">
-        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked($faq->is_active) class="h-4 w-4 accent-[var(--color-neon)]"> Aktif</label>
+        <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_active" value="1" @checked($faq->is_active) class="h-4 w-4 accent-neon"> Aktif</label>
         <span class="grow"></span>
         @if ($faq->exists)
             <button type="button" @click="edit = null" class="btn-ghost !min-h-9 text-sm">Batal</button>
-            <button form="del-faq-{{ $faq->id }}" class="btn-ghost !min-h-9 text-sm text-red-300">Hapus</button>
+            <button form="del-faq-{{ $faq->id }}" class="btn-ghost !min-h-9 text-sm text-alarm-soft">Hapus</button>
         @endif
         <button class="btn-neon !min-h-9 text-sm">{{ $faq->exists ? 'Simpan' : 'Tambah' }}</button>
     </div>

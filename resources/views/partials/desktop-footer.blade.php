@@ -1,5 +1,5 @@
 {{-- Kaki halaman untuk layar lebar --}}
-<footer class="relative mt-20 hidden overflow-hidden border-t border-white/[0.06] bg-bench/60 lg:block">
+<footer class="relative mt-20 hidden overflow-hidden border-t border-fg/[0.06] bg-bench/60 lg:block">
     <x-contour class="pointer-events-none absolute -bottom-24 -left-20 h-80 w-[640px] opacity-30" />
     <div class="relative mx-auto grid max-w-7xl grid-cols-[1.4fr_1fr_1fr_1.2fr] gap-10 px-8 py-12">
         <div>
@@ -35,7 +35,7 @@
             <span class="mt-4 inline-block rounded-xl bg-white/90 px-3 py-1.5"><img src="/images/kpp-mining.png" alt="KPP Mining" class="h-7 w-auto"></span>
         </div>
     </div>
-    <div class="relative border-t border-white/[0.06]">
+    <div class="relative border-t border-fg/[0.06]">
         <p class="mx-auto max-w-7xl px-8 py-4 text-xs text-mist/70">© {{ now()->year }} Plant ASTO · PT Kalimantan Prima Persada. Untuk karyawan & mitra terdaftar.</p>
     </div>
 </footer>
