@@ -2,7 +2,7 @@
     @include('portal._topbar', ['heading' => 'Profil'])
 
     <div class="space-y-5 px-4 lg:grid lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start lg:gap-8 lg:space-y-0 lg:px-0">
-        <div class="space-y-5 lg:sticky lg:top-24">
+        <div class="space-y-5">
         {{-- Kartu identitas --}}
         <section class="relative overflow-hidden rounded-[26px] border border-neon/20 bg-gradient-to-br from-ridge via-bench to-pit p-5">
             <x-contour class="absolute -top-6 -right-16 h-48 w-80 opacity-50" />
@@ -31,6 +31,93 @@
                 <div><dt class="text-mist">Aplikasi dibuka</dt><dd class="mt-0.5 font-display text-lg font-semibold">{{ number_format($visitCount, 0, ',', '.') }}</dd></div>
                 <div><dt class="text-mist">Favorit</dt><dd class="mt-0.5 font-display text-lg font-semibold">{{ $favoriteCount }}</dd></div>
             </dl>
+        </section>
+
+        {{-- Ukuran seragam --}}
+        @php
+            $sizeErr = $errors->hasAny(['shirt_size', 'pants_size']);
+            $complete = $user->hasUniformSizes();
+            $source = \App\Services\Uniforms\UniformSizes::SOURCES[$user->sizes_source] ?? null;
+        @endphp
+        <section id="seragam" class="scroll-mt-24 rounded-2xl border {{ $complete || ! $uniform['open'] ? 'border-fg/[0.06]' : 'border-hivis/30' }} bg-bench"
+                 x-data="{ edit: {{ $sizeErr || (! $complete && $uniform['open'] && request()->has('seragam')) ? 'true' : 'false' }} }" aria-labelledby="seragam-title">
+            <div class="flex items-start gap-3 p-4 pb-3">
+                <i class="ri-shirt-line text-2xl text-neon"></i>
+                <div class="min-w-0 grow">
+                    <p id="seragam-title" class="font-semibold">Ukuran seragam</p>
+                    <p class="text-sm text-mist">Dipakai admin untuk pengadaan seragam kerja.</p>
+                </div>
+                @if ($complete)
+                    <span class="chip-tayang shrink-0"><i class="ri-check-line"></i>Lengkap</span>
+                @else
+                    <span class="chip-penting shrink-0">{{ $user->shirt_size || $user->pants_size ? 'Belum lengkap' : 'Belum diisi' }}</span>
+                @endif
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 px-4">
+                <div class="size-tag" @if (! $user->shirt_size) data-empty @endif>
+                    <p class="text-xs text-mist">Baju</p>
+                    <p class="mt-0.5 font-display text-4xl leading-none font-bold {{ $user->shirt_size ? '' : 'text-mist/60' }}">{{ $user->shirt_size ?? '–' }}</p>
+                </div>
+                <div class="size-tag" @if (! $user->pants_size) data-empty @endif>
+                    <p class="text-xs text-mist">Celana</p>
+                    <p class="mt-0.5 font-display text-4xl leading-none font-bold {{ $user->pants_size ? '' : 'text-mist/60' }}">{{ $user->pants_size ?? '–' }}@if ($user->pants_size)<span class="ml-1 font-sans text-sm font-medium text-mist">inci</span>@endif</p>
+                </div>
+            </div>
+
+            <div class="space-y-1 px-4 pt-3 text-xs text-mist">
+                @if ($user->sizes_updated_at && $source)
+                    <p><i class="ri-history-line"></i> {{ ucfirst($source) }} · {{ $user->sizes_updated_at->locale('id')->translatedFormat('j M Y') }}</p>
+                @endif
+                @if ($uniform['note'])
+                    <p class="text-fog"><i class="ri-information-line text-info"></i> {{ $uniform['note'] }}</p>
+                @endif
+                @if ($uniform['open'] && $uniform['deadline'])
+                    <p><i class="ri-time-line"></i> Bisa diubah sampai {{ $uniform['deadline']->locale('id')->translatedFormat('j F Y') }}</p>
+                @endif
+            </div>
+
+            @if ($uniform['open'])
+                <div class="p-4" x-show="!edit">
+                    <button type="button" @click="edit = true; $nextTick(() => $refs.sizeForm.querySelector('input:checked, input')?.focus({ preventScroll: true }))" class="{{ $complete ? 'btn-ghost' : 'btn-neon' }} w-full !min-h-11 text-sm">
+                        <i class="ri-ruler-line text-lg"></i> {{ $complete ? 'Perbarui ukuran' : 'Isi ukuran seragam' }}
+                    </button>
+                </div>
+                <form x-ref="sizeForm" x-show="edit" x-cloak method="POST" action="{{ route('profile.sizes') }}" class="mt-3 space-y-5 border-t border-fg/[0.06] p-4">
+                    @csrf @method('PATCH')
+                    <fieldset>
+                        <legend class="label">Ukuran baju</legend>
+                        <div class="grid grid-cols-5 gap-2">
+                            @foreach (\App\Services\Uniforms\UniformSizes::SHIRT as $s)
+                                <label class="size-opt">
+                                    <input type="radio" name="shirt_size" value="{{ $s }}" class="sr-only" @checked(old('shirt_size', $user->shirt_size) === $s) required>
+                                    {{ $s }}
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('shirt_size') <p class="error"><i class="ri-error-warning-line mt-0.5"></i>{{ $message }}</p> @enderror
+                    </fieldset>
+                    <fieldset>
+                        <legend class="label">Ukuran celana <span class="font-normal text-mist">· lingkar pinggang dalam inci</span></legend>
+                        <div class="grid grid-cols-5 gap-2 sm:grid-cols-7 lg:grid-cols-5">
+                            @foreach (\App\Services\Uniforms\UniformSizes::pants() as $p)
+                                <label class="size-opt">
+                                    <input type="radio" name="pants_size" value="{{ $p }}" class="sr-only" @checked((string) old('pants_size', $user->pants_size) === (string) $p) required>
+                                    {{ $p }}
+                                </label>
+                            @endforeach
+                        </div>
+                        @error('pants_size') <p class="error"><i class="ri-error-warning-line mt-0.5"></i>{{ $message }}</p> @enderror
+                    </fieldset>
+                    <p class="rounded-xl bg-fg/[0.04] p-3 text-xs text-fog"><i class="ri-lightbulb-line text-hivis"></i> Ragu? Samakan dengan seragam yang paling pas Anda pakai sekarang. Ukuran celana tertulis di label dalam pinggang.</p>
+                    <div class="flex gap-3">
+                        <button class="btn-neon grow !min-h-11 text-sm"><i class="ri-save-3-line text-lg"></i> Simpan ukuran</button>
+                        <button type="button" @click="edit = false" class="btn-ghost !min-h-11 text-sm">Batal</button>
+                    </div>
+                </form>
+            @else
+                <p class="m-4 flex items-start gap-2 rounded-xl bg-fg/[0.04] p-3 text-xs text-fog"><i class="ri-lock-line text-base text-mist"></i>Pembaruan ukuran sedang ditutup. Bila ukuran Anda salah, hubungi admin.</p>
+            @endif
         </section>
 
         {{-- Ringkasan MekanikPintar (bila LMS tersambung) --}}
@@ -125,7 +212,7 @@
         </section>
 
         {{-- Ganti PIN --}}
-        <section x-data="{ open: {{ $errors->any() ? 'true' : 'false' }} }" class="rounded-2xl border border-fg/[0.06] bg-bench">
+        <section x-data="{ open: {{ $errors->hasAny(['current_pin', 'pin', 'pin_confirmation']) ? 'true' : 'false' }} }" class="rounded-2xl border border-fg/[0.06] bg-bench">
             <button type="button" @click="open = !open" :aria-expanded="open" class="flex w-full items-center gap-3 p-4 text-left">
                 <i class="ri-lock-password-line text-2xl text-neon"></i>
                 <span class="grow font-semibold">Ganti PIN</span>

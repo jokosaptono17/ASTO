@@ -35,6 +35,7 @@
         'Sistem' => [
             ['admin.apps.index', 'ri-apps-2-line', 'Aplikasi', 'admin', 'admin.apps.*'],
             ['admin.users.index', 'ri-team-line', 'Pengguna', 'admin', 'admin.users.*'],
+            ['admin.uniforms.index', 'ri-shirt-line', 'Ukuran seragam', 'manage-uniforms', 'admin.uniforms.*'],
             ['admin.mentari.index', 'ri-robot-2-line', 'Mentari', 'admin', 'admin.mentari.*'],
             ['admin.attendance.types', 'ri-price-tag-3-line', 'Jenis kegiatan', 'admin', 'admin.attendance.types*'],
             ['admin.settings', 'ri-settings-4-line', 'Pengaturan', 'admin', 'admin.settings*'],
@@ -54,6 +55,8 @@
             ['Buat ujian event', 'admin.exams.create', 'ri-medal-2-line', 'manage-exams', 'Aksi cepat'],
             ['Impor soal dari Excel', 'admin.exams.bank.import', 'ri-file-excel-2-line', 'manage-exams', 'Aksi cepat'],
             ['Aturan poin otomatis', 'admin.points.rules', 'ri-settings-3-line', 'manage-points', 'Aksi cepat'],
+            ['Impor ukuran seragam', 'admin.uniforms.index', 'ri-shirt-line', 'manage-uniforms', 'Aksi cepat'],
+            ['Rekap pesanan seragam (Excel)', 'admin.uniforms.recap', 'ri-file-chart-line', 'manage-uniforms', 'Aksi cepat'],
             ['Buka portal', 'home', 'ri-home-5-line', 'host-attendance', 'Aksi cepat'],
         ])
         ->filter(fn ($i) => $user->can($i[3]))

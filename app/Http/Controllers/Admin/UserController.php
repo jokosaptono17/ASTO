@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Services\Spreadsheet;
+use App\Services\Uniforms\UniformSizes;
 use App\Services\UserImporter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -50,9 +51,11 @@ class UserController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $user = new User($this->validated($request));
+        [$data, $sizes] = $this->split($this->validated($request));
+        $user = new User($data);
         $user->resolveSupervisor();
         $user->save();
+        UniformSizes::apply($user, $sizes['shirt_size'], $sizes['pants_size'], 'admin', log: false);
         ActivityLog::record('pengguna', "Menambah pengguna {$user->name} ({$user->nrp})");
 
         return redirect()->route('admin.users.index')->with('toast', "{$user->displayName()} ditambahkan. Ia bisa aktivasi dengan NRP {$user->nrp}.");
@@ -65,13 +68,14 @@ class UserController extends Controller
 
     public function update(Request $request, User $user): RedirectResponse
     {
-        $data = $this->validated($request, $user);
+        [$data, $sizes] = $this->split($this->validated($request, $user));
         if ($user->is($request->user()) && ($data['role'] !== 'admin' || ! $data['is_active'])) {
             return back()->withInput()->withErrors(['role' => 'Anda tidak bisa menurunkan peran atau menonaktifkan akun sendiri.']);
         }
         $user->fill($data);
         $user->resolveSupervisor();
         $user->save();
+        UniformSizes::apply($user, $sizes['shirt_size'], $sizes['pants_size'], 'admin');
         ActivityLog::record('pengguna', "Mengubah data {$user->name} ({$user->nrp})");
 
         return redirect()->route('admin.users.index')->with('toast', 'Data pengguna disimpan.');
@@ -125,15 +129,16 @@ class UserController extends Controller
 
     public function export(): BinaryFileResponse
     {
-        $rows = [['NRP', 'NAMA', 'DEPARTEMEN', 'JABATAN', 'GRADE', 'GL WALI', 'LOKASI', 'PROGRAM', 'NO HP', 'PERAN', 'STATUS', 'LOGIN TERAKHIR']];
+        $rows = [['NRP', 'NAMA', 'DEPARTEMEN', 'JABATAN', 'GRADE', 'GL WALI', 'LOKASI', 'PROGRAM', 'NO HP', 'UKURAN BAJU', 'UKURAN CELANA', 'PERAN', 'STATUS', 'LOGIN TERAKHIR']];
         foreach (User::orderBy('name')->get() as $u) {
-            $rows[] = [$u->nrp, $u->name, $u->department, $u->position, $u->grade, $u->supervisor, $u->location, $u->program, $u->phone, $u->roleLabel(),
+            $rows[] = [$u->nrp, $u->name, $u->department, $u->position, $u->grade, $u->supervisor, $u->location, $u->program, $u->phone,
+                $u->shirt_size, $u->pants_size, $u->roleLabel(),
                 ! $u->is_active ? 'Nonaktif' : ($u->isActivated() ? 'Aktif' : 'Belum aktivasi'),
                 $u->last_login_at?->format('Y-m-d H:i') ?? '-'];
         }
         $path = storage_path('app/private/karyawan-astoone-'.now()->format('Ymd-His').'.xlsx');
         @mkdir(dirname($path), 0775, true);
-        Spreadsheet::writeXlsx($path, $rows, 'Karyawan', [14, 32, 20, 18, 8, 28, 14, 10, 18, 16, 16, 18]);
+        Spreadsheet::writeXlsx($path, $rows, 'Karyawan', [14, 32, 20, 18, 8, 28, 14, 10, 18, 12, 14, 16, 16, 18]);
 
         return response()->download($path)->deleteFileAfterSend();
     }
@@ -152,9 +157,20 @@ class UserController extends Controller
             'location' => ['nullable', 'string', 'max:100'],
             'program' => ['nullable', 'string', 'max:20'],
             'role' => ['required', Rule::in(array_keys(User::ROLES))],
-        ], ['nrp.unique' => 'NRP ini sudah terdaftar.'], ['name' => 'nama', 'role' => 'peran']);
+            'shirt_size' => ['nullable', Rule::in(UniformSizes::SHIRT)],
+            'pants_size' => ['nullable', 'integer', 'between:'.UniformSizes::PANTS_MIN.','.UniformSizes::PANTS_MAX],
+        ], ['nrp.unique' => 'NRP ini sudah terdaftar.'], ['name' => 'nama', 'role' => 'peran', 'shirt_size' => 'ukuran baju', 'pants_size' => 'ukuran celana']);
 
         return $data + ['is_active' => $request->boolean('is_active')];
+    }
+
+    /** Pisahkan ukuran seragam (disimpan lewat UniformSizes agar sumber & waktu tercatat). */
+    private function split(array $data): array
+    {
+        $sizes = ['shirt_size' => $data['shirt_size'] ?? null, 'pants_size' => isset($data['pants_size']) ? (int) $data['pants_size'] : null];
+        unset($data['shirt_size'], $data['pants_size']);
+
+        return [$data, $sizes];
     }
 
     /**

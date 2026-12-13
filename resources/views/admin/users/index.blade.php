@@ -55,7 +55,11 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td class="a-td text-fog">{{ $u->department ?: '–' }}<div class="text-xs text-mist">{{ $u->position }}{{ $u->grade && ! str_contains((string) $u->position, $u->grade) ? ' · '.$u->grade : '' }}</div></td>
+                                <td class="a-td text-fog">{{ $u->department ?: '–' }}<div class="text-xs text-mist">{{ $u->position }}{{ $u->grade && ! str_contains((string) $u->position, $u->grade) ? ' · '.$u->grade : '' }}</div>
+                                    @if ($u->shirt_size || $u->pants_size)
+                                        <div class="mt-1 inline-flex items-center gap-1.5 text-xs text-mist" title="Ukuran baju · celana"><i class="ri-shirt-line"></i><span class="font-display font-semibold text-fog">{{ $u->shirt_size ?? '–' }} · {{ $u->pants_size ?? '–' }}</span></div>
+                                    @endif
+                                </td>
                                 <td class="a-td">
                                     @if (! $u->is_active) <span class="chip-nonaktif">Nonaktif</span>
                                     @elseif ($u->isActivated()) <span class="chip-tayang">Aktif</span>

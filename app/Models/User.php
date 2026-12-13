@@ -33,6 +33,8 @@ class User extends Authenticatable
             'activated_at' => 'datetime',
             'last_login_at' => 'datetime',
             'announcements_seen_at' => 'datetime',
+            'sizes_updated_at' => 'datetime',
+            'pants_size' => 'integer',
             'pin' => 'hashed',
         ];
     }
@@ -103,6 +105,12 @@ class User extends Authenticatable
     public static function nameKey(string $name): string
     {
         return Str::of($name)->upper()->replaceMatches('/[^A-Z ]/', '')->squish()->toString();
+    }
+
+    /** Ukuran baju & celana sudah lengkap? */
+    public function hasUniformSizes(): bool
+    {
+        return $this->shirt_size !== null && $this->pants_size !== null;
     }
 
     public function isActivated(): bool

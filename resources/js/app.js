@@ -197,6 +197,48 @@ Alpine.data('liveFilter', (cfg = {}) => ({
     },
 }));
 
+/* ---------- Ukuran seragam: ubah cepat satu baris di admin ----------
+ * <li x-data="uniformRow({ url, name, shirt, pants })"> — PATCH JSON, lalu memicu 'uniform-saved'
+ * agar liveFilter memuat ulang ringkasan & daftar. */
+Alpine.data('uniformRow', (cfg) => ({
+    edit: false,
+    saving: false,
+    shirt: cfg.shirt ?? '',
+    pants: cfg.pants == null ? '' : String(cfg.pants),
+    open() {
+        this.edit = true;
+        this.$nextTick(() => this.$refs.shirt?.focus());
+    },
+    cancel() {
+        this.shirt = cfg.shirt ?? '';
+        this.pants = cfg.pants == null ? '' : String(cfg.pants);
+        this.edit = false;
+    },
+    async save() {
+        if (this.saving) return;
+        this.saving = true;
+        try {
+            const res = await fetch(cfg.url, {
+                method: 'PATCH',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.content },
+                body: JSON.stringify({ shirt_size: this.shirt || null, pants_size: this.pants ? Number(this.pants) : null }),
+            });
+            if (res.status === 419) { location.reload(); return; }
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(Object.values(data.errors || {})[0]?.[0] || data.message || 'Gagal menyimpan.');
+            cfg.shirt = data.shirt; cfg.pants = data.pants;
+            this.edit = false;
+            Alpine.store('toast').show(data.changed ? `Ukuran ${cfg.name} disimpan.` : 'Tidak ada perubahan.');
+            if (data.changed) this.$dispatch('uniform-saved');
+        } catch (e) {
+            Alpine.store('toast').show(e.message || 'Gagal menyimpan. Periksa koneksi lalu coba lagi.');
+        } finally {
+            this.saving = false;
+        }
+    },
+}));
+
 /* ---------- Toast ---------- */
 Alpine.store('toast', {
     text: '',
