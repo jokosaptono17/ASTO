@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/profil', [ProfileController::class, 'show'])->name('profile');
     Route::put('/profil/pin', [ProfileController::class, 'updatePin'])->name('profile.pin');
+    Route::patch('/profil/seragam', [ProfileController::class, 'updateSizes'])->name('profile.sizes');
 
     // Absensi untuk host: GL, Admin SHE, Administrator
     Route::prefix('admin/absensi')->name('admin.attendance.')->middleware('can:host-attendance')->group(function () {
@@ -208,6 +209,16 @@ Route::middleware('auth')->group(function () {
             Route::post('pengguna/{user}/reset-pin', [Admin\UserController::class, 'resetPin'])->name('users.reset-pin');
             Route::resource('pengguna', Admin\UserController::class)->except('show')
                 ->parameters(['pengguna' => 'user'])->names('users');
+
+            Route::get('seragam', [Admin\UniformController::class, 'index'])->name('uniforms.index');
+            Route::get('seragam/ekspor', [Admin\UniformController::class, 'export'])->name('uniforms.export');
+            Route::get('seragam/rekap', [Admin\UniformController::class, 'recap'])->name('uniforms.recap');
+            Route::post('seragam/pengaturan', [Admin\UniformController::class, 'settings'])->name('uniforms.settings');
+            Route::post('seragam/impor', [Admin\UniformController::class, 'import'])->name('uniforms.import');
+            Route::get('seragam/impor', [Admin\UniformController::class, 'preview'])->name('uniforms.preview');
+            Route::post('seragam/impor/terapkan', [Admin\UniformController::class, 'apply'])->name('uniforms.apply');
+            Route::post('seragam/impor/batal', [Admin\UniformController::class, 'cancelImport'])->name('uniforms.cancel');
+            Route::patch('seragam/{user}', [Admin\UniformController::class, 'update'])->name('uniforms.update');
 
             Route::post('mentari/uji', [Admin\MentariFaqController::class, 'test'])->name('mentari.test');
             Route::post('mentari/ai', [Admin\MentariFaqController::class, 'settings'])->name('mentari.settings');

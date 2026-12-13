@@ -8,6 +8,7 @@ use App\Models\Campaign;
 use App\Models\CampaignClick;
 use App\Models\User;
 use App\Services\LmsDirectory;
+use App\Services\Uniforms\UniformSizes;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
@@ -27,7 +28,23 @@ class PeopleDesk
 
     private const TRAINING_WORDS = ['training', 'pelatihan', 'sertifikat', 'poin', 'point', 'nilai', 'riwayat', 'achievement', 'prestasi'];
 
+    private const SIZE_WORDS = ['ukuran baju', 'ukuran celana', 'ukuran seragam', 'size baju', 'size celana', 'baju saya', 'celana saya', 'seragam saya', 'ukuranku'];
+
     public function __construct(private LmsDirectory $lms) {}
+
+    /** Ukuran seragam sendiri + tombol ke Profil. */
+    public function sizes(User $viewer): array
+    {
+        $open = UniformSizes::isOpen();
+        $text = match (true) {
+            $viewer->hasUniformSizes() => "Ukuran seragam Anda: baju {$viewer->shirt_size}, celana {$viewer->pants_size}.",
+            $viewer->shirt_size || $viewer->pants_size => 'Ukuran seragam Anda belum lengkap: baju '.($viewer->shirt_size ?? 'belum diisi').', celana '.($viewer->pants_size ?? 'belum diisi').'.',
+            default => 'Ukuran seragam Anda belum diisi.',
+        };
+        $text .= $open ? ' Anda bisa memperbaruinya di Profil → Ukuran seragam.' : ' Pembaruan sedang ditutup — hubungi admin bila ada yang salah.';
+
+        return $this->answer($text, [], $open ? [['label' => 'Perbarui ukuran', 'href' => route('profile', ['seragam' => 1]).'#seragam']] : []);
+    }
 
     /** Pertanyaan tentang diri sendiri. */
     public function self(string $q, User $viewer): ?array
@@ -36,6 +53,9 @@ class PeopleDesk
             return $this->mentees($viewer, $viewer);
         }
         $aboutMe = $this->has($q, ['saya', 'aku', 'ku ']) || str_ends_with($q, 'ku');
+        if ($aboutMe && $this->has($q, self::SIZE_WORDS)) {
+            return $this->sizes($viewer);
+        }
         if ($aboutMe && $this->has($q, self::TRAINING_WORDS)) {
             return $this->training($viewer, $viewer);
         }
@@ -74,7 +94,7 @@ class PeopleDesk
             return $this->answer('NRP '.implode(', ', $missing).' tidak ditemukan di AstoOne. Periksa penulisannya, atau minta admin mendaftarkannya.');
         }
 
-        $text = $people->count() === 1 ? ($this->fieldAnswer($people->first(), $q) ?? 'Ini data '.$people->first()->displayName().':') : 'Ini data karyawan yang Anda cari:';
+        $text = $people->count() === 1 ? ($this->fieldAnswer($people->first(), $q, $viewer) ?? 'Ini data '.$people->first()->displayName().':') : 'Ini data karyawan yang Anda cari:';
         if ($missing) {
             $text .= "\n(NRP ".implode(', ', $missing).' tidak ditemukan.)';
         }
@@ -283,6 +303,7 @@ class PeopleDesk
                 ['label' => 'GL wali', 'value' => $u->supervisor ? Str::title(Str::lower($u->supervisor)) : null],
                 ['label' => 'Lokasi', 'value' => $u->location],
                 ['label' => 'Program', 'value' => $u->program],
+                ['label' => 'Seragam', 'value' => $this->canSeeDetail($u, $viewer) ? UniformSizes::label($u) : null],
             ], fn ($f) => filled($f['value']))),
         ];
 
@@ -327,10 +348,11 @@ class PeopleDesk
     }
 
     /** "GL walinya siapa?", "seksinya apa?" → jawab langsung field yang ditanya. */
-    private function fieldAnswer(User $u, string $q): ?string
+    private function fieldAnswer(User $u, string $q, User $viewer): ?string
     {
         $name = $u->displayName();
         $field = match (true) {
+            $this->has($q, ['ukuran', 'size', 'seragam']) && $this->canSeeDetail($u, $viewer) => ['Ukuran seragam (baju · celana)', UniformSizes::label($u)],
             $this->has($q, ['wali', 'atasan']) => ['GL wali', $u->supervisor ? Str::title(Str::lower($u->supervisor)) : null],
             $this->has($q, ['seksi', 'section', 'departemen']) => ['Seksi', $u->department],
             $this->has($q, ['jabatan', 'posisi']) => ['Jabatan', $u->position],

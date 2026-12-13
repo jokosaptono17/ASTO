@@ -49,7 +49,8 @@ class Language
         'kapan', 'dimana', 'siapa', 'belum', 'sudah', 'saya', 'terima', 'kasih', 'halo', 'pagi', 'siang', 'sore', 'malam', 'cara', 'pakai', 'admin',
         'manual', 'panduan', 'favorit', 'pemindai', 'scan', 'kegiatan', 'event', 'briefing', 'mentari', 'bantuan', 'whatsapp', 'daftar', 'terdaftar',
         'ganti', 'ubah', 'reset', 'kunci', 'jawaban', 'pembahasan', 'peserta', 'nonaktif', 'karyawan', 'departemen', 'program', 'achievement', 'prestasi',
-        'data', 'nrp', 'link', 'fungsi', 'kegunaan', 'alamat', 'penjelasan', 'orang', 'pin',
+        'data', 'nrp', 'link', 'fungsi', 'kegunaan', 'alamat', 'penjelasan', 'orang', 'pin', 'ukuran', 'baju', 'celana', 'seragam', 'kemeja',
+        'size', 'pinggang',
     ];
 
     /** Kata umum yang benar ejaannya — tidak boleh "dikoreksi" ke kosakata lain (tukang ≠ tukar). */

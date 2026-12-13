@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Services\LmsDirectory;
+use App\Services\Uniforms\UniformSizes;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -22,7 +24,30 @@ class ProfileController extends Controller
             'favoriteCount' => $user->favorites()->count(),
             'menteeCount' => $user->mentees()->where('is_active', true)->count(),
             'lms' => ($summary['found'] ?? false) ? $summary : null,
+            'uniform' => ['open' => UniformSizes::isOpen(), 'deadline' => UniformSizes::deadline(), 'note' => UniformSizes::note()],
         ]);
+    }
+
+    /** Karyawan memperbarui ukuran seragam sendiri (selama admin membuka pembaruan). */
+    public function updateSizes(Request $request): RedirectResponse
+    {
+        if (! UniformSizes::isOpen()) {
+            return back()->with('toast', 'Pembaruan ukuran seragam sedang ditutup. Hubungi admin bila ukuran Anda salah.');
+        }
+        $data = $request->validate([
+            'shirt_size' => ['required', Rule::in(UniformSizes::SHIRT)],
+            'pants_size' => ['required', 'integer', 'between:'.UniformSizes::PANTS_MIN.','.UniformSizes::PANTS_MAX],
+        ], [
+            'shirt_size.required' => 'Pilih ukuran baju.',
+            'pants_size.required' => 'Pilih ukuran celana.',
+            'shirt_size.in' => 'Ukuran baju tidak dikenal.',
+            'pants_size.*' => 'Ukuran celana antara '.UniformSizes::PANTS_MIN.' dan '.UniformSizes::PANTS_MAX.' inci.',
+        ]);
+
+        $changed = UniformSizes::apply($request->user(), $data['shirt_size'], (int) $data['pants_size'], 'self');
+
+        return redirect()->to(route('profile').'#seragam')
+            ->with('toast', $changed ? 'Ukuran seragam disimpan. Terima kasih!' : 'Ukuran seragam sudah sesuai.');
     }
 
     public function updatePin(Request $request): RedirectResponse

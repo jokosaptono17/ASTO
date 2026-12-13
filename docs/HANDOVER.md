@@ -1,7 +1,7 @@
 # AstoOne — Dokumen Serah-Terima Proyek
 
 > Portal aplikasi Plant ASTO · `https://plantasto.my.id` · repo `jokosaptono17/ASTO` (cabang `main`)
-> Diperbarui 13 Desember 2026, setelah PR #1–#17 (riwayat lengkap di §3). Pemilik proyek: Plant Instruktur, Dept. Plant jobsite ASTO.
+> Diperbarui 13 Desember 2026, setelah PR #1–#18 (riwayat lengkap di §3). Pemilik proyek: Plant Instruktur, Dept. Plant jobsite ASTO.
 > Simpan file ini sebagai arsip; salinan yang selalu mutakhir ada di repo: `docs/HANDOVER.md`.
 
 Dokumen ini adalah titik masuk tunggal untuk siapa pun yang meneruskan pengembangan AstoOne,
@@ -22,6 +22,7 @@ Dokumen pendamping yang lebih rinci per modul (tetap berlaku):
 | `docs/mentari.md` | Kontrak layanan AI Mentari, pembagian intent, aturan lihat data |
 | `docs/poin.md` | Poin HEBAT: aturan, pemberian, penukaran, audit |
 | `docs/ujian.md` | Ujian Event: bank soal, alur, aturan keamanan |
+| `docs/seragam.md` | Ukuran seragam: isi sendiri di Profil, halaman admin, impor Data Seragam, rekap pesanan |
 
 ---
 
@@ -118,8 +119,9 @@ Semua PR sudah di-merge ke `main`.
 | #14 | 24 Nov | Mentari cerdas | Bahasa chat & salah ketik, ingatan percakapan, pengetahuan BM25 + 15 panduan bawaan, ujian, log pertanyaan + 👍/👎, AI gratis Groq/Gemini/OpenRouter dengan tool calling, kuota & privasi | `create_mentari_logs_table` |
 | #16 | 25 Nov | Admin Event ujian | Dashboard (berlangsung, ringkasan per periode, grafik 12 bulan, per kategori, perlu perhatian), daftar berskala (cari, kategori, tahun, urut, paginasi), kategori event, arsip, Tempat sampah 30 hari + hapus permanen, aksi massal, rekap Excel | `add_lifecycle_to_exams_table` |
 | #17 | 13 Des | Tema baru + Rekap absensi | Sistem tema "ruang kendali": Terang / Gelap / Malam / Otomatis (ikut HP), token warna per tema, pulau gelap `.is-dark` untuk area berfoto, pemilih tema di semua tata letak & palet Ctrl+K; Rekap absensi dirombak (saringan langsung tanpa tombol, preset periode, pembanding periode lalu, grafik per hari/minggu/bulan, per kegiatan, perlu perhatian); saringan langsung juga di Event ujian, Riwayat poin, Kupon, Bank soal | — |
+| #18 | 13 Des | Ukuran seragam | Ukuran baju & celana per karyawan: kartu di Profil (isi sendiri, buka/tutup + batas waktu dari admin), pengingat di beranda, halaman admin `/admin/seragam` (kelengkapan, sebaran ukuran, saringan langsung, ubah cepat), impor file "Data Seragam" dengan pratinjau & perlindungan isian karyawan, ekspor daftar & rekap pesanan per seksi, field di form Pengguna, Mentari | `add_uniform_sizes_to_users_table` |
 
-Jumlah tes bertambah dari 24 (PR #1) menjadi **128** (PR #17).
+Jumlah tes bertambah dari 24 (PR #1) menjadi **142** (PR #18).
 
 ---
 
@@ -247,11 +249,13 @@ Gate di `AppServiceProvider`:
 | `host-attendance` | admin, she, gl | Sesi absensi, rekap, layar TV, event |
 | `manage-points` | admin, she | Poin HEBAT (persetujuan & penyesuaian manual tetap khusus Administrator) |
 | `manage-exams` | admin, she | Ujian Event & bank soal |
+| `manage-uniforms` | admin | Ukuran seragam: daftar, ubah, impor, ekspor, buka/tutup pembaruan |
 
 Aturan lihat data karyawan (Mentari, profil):
 - Semua yang login boleh melihat nama, NRP, seksi, jabatan, grade, GL wali, lokasi, dan program.
 - Riwayat training, poin LMS, dan sertifikat hanya untuk orangnya sendiri, GL walinya (`supervisor_nrp`), dan Administrator.
 - No HP, status akun, dan login terakhir hanya untuk Administrator.
+- Ukuran seragam hanya untuk orangnya sendiri, GL walinya, dan Administrator.
 
 Membuat admin dari terminal: `php artisan astoone:admin KTxxxxx "NAMA" --role=admin`.
 Admin pertama dibuat oleh seeder dari `ADMIN_NRP`/`ADMIN_NAME`.
@@ -431,8 +435,17 @@ Panduan lengkap: `docs/ujian.md`.
     Lokasi, Program; pengguna `user` yang tidak ada di file dinonaktifkan);
   - ekspor dan template.
 - Pengaturan (`settings`): `site_name`, `site_tagline`, `slogan`, `hero_image`, `campaign_section_title`, `mentari_greeting`,
-  `points_approval_threshold`, nomor WA bantuan. Di-cache selamanya dan dibersihkan otomatis saat disimpan.
+  `points_approval_threshold`, nomor WA bantuan, `uniform_open`/`uniform_deadline`/`uniform_note` (diatur dari halaman Ukuran seragam). Di-cache selamanya dan dibersihkan otomatis saat disimpan.
 - Log aktivitas: `ActivityLog::record($aksi, $keterangan)` untuk tindakan penting (aktivasi, SSO, ujian, impor, dll.).
+
+### 8.10 Ukuran seragam (`docs/seragam.md`)
+- Kolom `users.shirt_size` (XS–5XL), `pants_size` (26–50 inci), `sizes_updated_at`, `sizes_source` (self/admin/import).
+  Semua perubahan lewat `Services\Uniforms\UniformSizes::apply()` (normalisasi XXL → 2XL, `32.0` → 32, nilai tak sah → null).
+- Profil: kartu "Ukuran seragam" (label gantung + pemilih ukuran radio), `PATCH /profil/seragam`. Pembaruan sendiri
+  hanya saat `uniform_open` = 1 dan belum lewat `uniform_deadline`. Pengingat di beranda bila belum lengkap.
+- Admin `/admin/seragam` (gate `manage-uniforms`): angka kelengkapan & sebaran ukuran yang bisa diklik, daftar `liveFilter`,
+  ubah cepat per baris (`uniformRow`), pengaturan buka/tutup + batas waktu + catatan, impor Data Seragam
+  (`UniformImporter`: unggah → pratinjau di sesi → simpan), ekspor daftar & rekap pesanan per seksi.
 
 ---
 
@@ -449,6 +462,7 @@ Panduan lengkap: `docs/ujian.md`.
 | `2026_11_20_000002` poin | `users` + points_balance, points_earned · `point_transactions` (buku besar, idem_key unik), `point_rules`, `point_grants`, `point_grant_recipients`, `rewards`, `redemptions` |
 | `2026_11_25_000001` | `mentari_logs` (user, pertanyaan, normalized, intent, source, provider, answered, helpful, ms, resolved_at) — dibersihkan 90 hari |
 | `2026_11_26_000001` | `exams` + `category`, `archived_at`, `deleted_at`, `deleted_by` (Arsip & Tempat sampah, PR #16) |
+| `2026_12_13_000001` | `users` + `shirt_size`, `pants_size`, `sizes_updated_at`, `sizes_source` (ukuran seragam, PR #18) |
 | `2026_11_24_000001` ujian | `question_sets`, `questions`, `exams`, `exam_question_set` (take), `exam_participants`, `exam_attempts` (status in_progress/submitted/disqualified, finish_reason user/timeout/violations/admin, deadline_at, total/answered/correct/score, violations + log), `exam_answers` (position, option_order, choice, is_correct, flagged, answered_at) |
 
 Catatan: `exam_attempts.status` punya default di database. Saat membuat model, isi `status` secara eksplisit
@@ -463,12 +477,12 @@ Semua route ada di `routes/web.php`, sekitar 180 route. Lihat dengan `php artisa
 | Area | Route penting |
 |---|---|
 | Tamu | `/masuk`, `/masuk/pin`, `/masuk/ganti-nrp`, `/aktivasi`, `/offline`, `/up` (health) |
-| Portal | `/`, `/aplikasi`, `/buka/{app}`, `/aplikasi/{app}/favorit`, `/info`, `/info/{announcement}`, `/kampanye/{campaign}` (+ `/popup`, `/popup/tutup`), `/profil`, `/profil/pin`, `/mentari/chat`, `/mentari/umpan-balik`, `/keluar` |
+| Portal | `/`, `/aplikasi`, `/buka/{app}`, `/aplikasi/{app}/favorit`, `/info`, `/info/{announcement}`, `/kampanye/{campaign}` (+ `/popup`, `/popup/tutup`), `/profil`, `/profil/pin`, `/profil/seragam`, `/mentari/chat`, `/mentari/umpan-balik`, `/keluar` |
 | Absensi | `/absen`, `/absen/{code}`, `/absen/kode`, `/absen/lokasi`, `/absensi-saya` |
 | Poin | `/poin`, `/poin/hadiah`, `/poin/hadiah/{reward}/tukar`, `/poin/kupon/{code}` |
 | Ujian | `/ujian`, `/ujian/kode`, `/ujian/{exam}`, `/ujian/{exam}/mulai`, `/ujian/sesi/{attempt}` (+ `/jawab`, `/sinkron`, `/pelanggaran`, `/kumpulkan`), `/ujian/hasil/{attempt}` |
 | SSO | `/sso/mekanikpintar` (GET/POST), `/batal`, `/ganti-akun` |
-| Admin | `/admin`, `/admin/pengguna`, `/admin/aplikasi`, `/admin/kategori`, `/admin/kampanye`, `/admin/pengumuman`, `/admin/mentari` (+ `/uji`, `/ai`, `/pertanyaan/beres`), `/admin/pengaturan`, `/admin/absensi/*` (sesi, jadwal, lokasi, jenis, rekap, poster-qr), `/admin/poin/*` (aturan, hadiah, kupon, pemberian, penyesuaian, riwayat), `/admin/ujian/*` (bank, impor, template, ekspor, feed, layar, peserta) |
+| Admin | `/admin`, `/admin/pengguna`, `/admin/aplikasi`, `/admin/kategori`, `/admin/kampanye`, `/admin/pengumuman`, `/admin/mentari` (+ `/uji`, `/ai`, `/pertanyaan/beres`), `/admin/pengaturan`, `/admin/absensi/*` (sesi, jadwal, lokasi, jenis, rekap, poster-qr), `/admin/poin/*` (aturan, hadiah, kupon, pemberian, penyesuaian, riwayat), `/admin/ujian/*` (bank, impor, template, ekspor, feed, layar, peserta), `/admin/seragam` (+ `/ekspor`, `/rekap`, `/pengaturan`, `/impor`, `/impor/terapkan`, `/impor/batal`, `/{user}`) |
 
 Rate limit penting:
 - kode ujian 12/menit, jawab 300/menit, sinkron dan pelanggaran 60/menit;
@@ -555,7 +569,7 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 
 ## 14. Pengujian & QA
 
-`php artisan test` memakai SQLite memori dan saat ini menjalankan 128 tes.
+`php artisan test` memakai SQLite memori dan saat ini menjalankan 142 tes.
 
 | File | Tes | Cakupan |
 |---|---|---|
@@ -570,6 +584,7 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 | `AttendanceRecapTest` | 5 | angka agregat & pembanding periode, saringan gabungan (seksi kosong, pemateri, NRP berspasi), wilayah hasil `liveFilter`, rentang mingguan/bulanan, batas lihat GL |
 | `ThemeTest` | 3 | skrip tema sebelum CSS di semua tata letak, pemilih tema, halaman terkunci (poster terang), warna manifest |
 | `ExamAdminTest` | 10 | status SQL = model, dashboard & saringan, perlu perhatian, Tempat sampah & pemulihan, arsip, hapus permanen |
+| `UniformTest` | 14 | normalisasi ukuran, isi sendiri & validasi, jendela tutup/batas waktu, pengingat beranda, gate, saringan & ubah cepat, impor pratinjau → simpan (lindungi isian sendiri, nilai tak sah, NRP tak terdaftar, sebagian), cadangan posisi kolom, ekspor, form Pengguna, Mentari |
 | `PopupTest` | 5 | frekuensi, wajib baca, target seksi |
 | `PointsTest` | 7 | buku besar, idempoten, penukaran, persetujuan |
 | `ExamTest` | 19 | kunci tak bocor, kode, peserta ditunjuk, jadwal, skor server, offline, batas waktu, pelanggaran, lanjut, privasi, notifikasi, mode hasil, impor sheet lama & xlsx, alur admin, hitung ulang, peringkat |
@@ -677,7 +692,8 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 | Pulau `.is-dark` tidak berganti warna | `@theme` biasa menghitung `--color-*` sekali di `:root` | Warna didaftarkan lewat `@theme inline` ke variabel mentah `--c-*`; CSS sendiri memakai `var(--c-…)` |
 | Menu/popover terpotong di header berfoto | `overflow-hidden` pada header | Pindahkan pemotongan ke lapisan hiasan (`absolute inset-0 overflow-hidden`), header tanpa overflow |
 | Halaman Rekap macet untuk rentang panjang | Kursor grafik bulanan dikembalikan ke awal bulan terakhir → putaran tanpa akhir | Kursor = hari setelah akhir ember; batas pengaman 400 ember (`AttendanceRecapController::series`) |
-| `ParseError ... unexpected token "use"` di view | `use` di dalam `@php` pada view komponen | Pakai nama kelas lengkap (`\App\Models\…`) |
+| `ParseError ... unexpected token "use"` di view | `use` di dalam `@php` pada view komponen, juga halaman yang dibungkus `<x-layouts.admin>` | Pakai nama kelas lengkap (`\App\Models\…`) |
+| Mentari tidak mengenali "ukuran baju saya" | Koreksi ejaan mengubah "baju" → "baru" (kata di `COMMON`) | Kata domain baru masuk `Language::VOCAB` (ukuran, baju, celana, seragam, …) |
 | Tombol di daftar Event ujian memanggil fungsi yang salah | `x-data` bersarang: `run`/`busy` milik `liveFilter` menutupi milik `examAdmin` | Nama method unik antar komponen bersarang (`examAdmin.quick`) |
 | HP masih menampilkan halaman offline lama | Precache service worker | `VERSION` di `public/sw.js` dinaikkan (PR #17 → `astoone-v2`) |
 
@@ -732,6 +748,10 @@ Belum dikerjakan. Urutan tidak mengikat; tanyakan prioritas ke pemilik.
 **Tampilan**
 - Pilihan tema saat ini disimpan per perangkat. Bila diinginkan sinkron antar perangkat, simpan juga ke kolom akun (mis. `users.theme`).
 - Halaman baru: selalu pakai token tema (lihat §15) dan cek di ketiga tema sebelum merge.
+
+**Ukuran seragam**
+- Bila vendor memakai tabel ukuran (lebar dada/panjang), tambahkan panduan ukuran di kartu Profil.
+- Ukuran item lain (sepatu safety, kaos, topi) bisa memakai pola yang sama (`UniformSizes` + kolom baru).
 
 **Operasional**
 - Pertimbangkan cadangan otomatis database + `storage/app/public`.

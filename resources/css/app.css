@@ -337,6 +337,20 @@ html { --c-page: var(--c-pit); }
     .seg > * { @apply flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-mist transition hover:text-ink; }
     .seg > [aria-checked='true'], .seg > [aria-current] { @apply bg-bench text-ink; box-shadow: var(--c-card-shadow), 0 0 0 1px color-mix(in oklab, var(--c-fg) 8%, transparent); }
 
+    /* Ukuran seragam: label gantung (nilai) & pilihan ukuran (radio) */
+    .size-tag { @apply relative overflow-hidden rounded-2xl border border-fg/[0.1] bg-fg/[0.03] px-4 pt-3 pb-3.5; }
+    .size-tag::before { content: ''; @apply absolute top-3.5 right-3.5 h-2.5 w-2.5 rounded-full border border-fg/25 bg-pit; }
+    .size-tag::after { content: ''; @apply absolute top-[18px] right-[19px] h-px w-6 origin-right -rotate-[28deg] bg-fg/20; }
+    .size-tag[data-empty] { @apply border-dashed border-fg/20 bg-transparent; }
+    .size-opt { @apply relative grid min-h-11 cursor-pointer place-items-center rounded-xl border border-fg/[0.12] bg-fg/[0.03] font-display text-[15px] font-semibold text-fog transition select-none; }
+    .size-opt:has(input:checked) { @apply border-neon/70 bg-neon/[0.1] text-neon; box-shadow: 0 0 0 1px color-mix(in oklab, var(--c-neon) 35%, transparent); }
+    .size-opt:has(input:focus-visible) { @apply ring-4 ring-neon/25; }
+    .size-chip { @apply inline-grid h-7 min-w-9 place-items-center rounded-lg border border-fg/[0.12] bg-fg/[0.04] px-2 font-display text-sm font-semibold text-ink; }
+    .dist-col { @apply flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-lg pt-1 text-center transition; }
+    .dist-col .bar { @apply w-full max-w-9 rounded-t-md bg-neon/25 transition; }
+    .dist-col[aria-pressed='true'] .bar { @apply bg-neon; }
+    .dist-col[aria-pressed='true'] .tick { @apply text-neon; }
+
     /* Kerangka saat memuat ulang hasil saringan */
     .live-busy { position: relative; }
     .live-busy > * { transition: opacity .2s; opacity: .55; }
@@ -456,4 +470,8 @@ html { --c-page: var(--c-pit); }
 .code-cell { @apply h-16 w-full rounded-2xl border border-fg/15 bg-fg/[0.04] text-center font-display text-[1.7rem] font-bold tracking-[.32em] text-ink uppercase placeholder:tracking-normal placeholder:text-mist/50 transition focus:border-hivis/70 focus:outline-none focus:ring-4 focus:ring-hivis/15; }
 @keyframes score-ring { from { stroke-dashoffset: var(--len); } }
 .score-ring { animation: score-ring 1.4s var(--ease-snap) both; }
+@media (hover: hover) {
+    .size-opt:hover:not(:has(input:checked)) { @apply border-fg/25 text-ink; }
+    .dist-col:hover .bar { @apply bg-neon/45; }
+}
 @media (prefers-reduced-motion: reduce) { .exam-card-glow::after, .q-in-r, .q-in-l, .timer-alarm, .score-ring, .advance-bar { animation: none !important; } }

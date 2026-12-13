@@ -50,6 +50,28 @@
                 </select>
                 <p class="mt-1 text-xs text-mist">Admin SHE: kelola kampanye & pengumuman. Administrator: semua menu.</p>
             </div>
+            <fieldset class="grid gap-4 rounded-2xl border border-fg/[0.08] p-4 sm:col-span-2 sm:grid-cols-2">
+                <legend class="flex items-center gap-2 px-1 text-sm font-semibold"><i class="ri-shirt-line text-lg text-neon"></i>Ukuran seragam</legend>
+                <div>
+                    <label class="label" for="shirt_size">Baju</label>
+                    <select id="shirt_size" name="shirt_size" class="field font-display">
+                        <option value="">Belum diisi</option>
+                        @foreach (\App\Services\Uniforms\UniformSizes::SHIRT as $s) <option value="{{ $s }}" @selected(old('shirt_size', $user->shirt_size) === $s)>{{ $s }}</option> @endforeach
+                    </select>
+                    @error('shirt_size') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                <div>
+                    <label class="label" for="pants_size">Celana <span class="font-normal text-mist">(lingkar pinggang, inci)</span></label>
+                    <select id="pants_size" name="pants_size" class="field font-display">
+                        <option value="">Belum diisi</option>
+                        @foreach (\App\Services\Uniforms\UniformSizes::pants() as $p) <option value="{{ $p }}" @selected((string) old('pants_size', $user->pants_size) === (string) $p)>{{ $p }}</option> @endforeach
+                    </select>
+                    @error('pants_size') <p class="error">{{ $message }}</p> @enderror
+                </div>
+                @if ($user->sizes_updated_at)
+                    <p class="text-xs text-mist sm:col-span-2">{{ ucfirst(\App\Services\Uniforms\UniformSizes::SOURCES[$user->sizes_source] ?? 'diperbarui') }} {{ $user->sizes_updated_at->locale('id')->translatedFormat('j M Y, H:i') }}</p>
+                @endif
+            </fieldset>
             <label class="flex items-center gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-sm sm:col-span-2">
                 <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $user->is_active)) class="h-5 w-5 accent-neon">
                 <span><span class="block font-semibold">Aktif</span><span class="text-mist">Matikan untuk karyawan mutasi/resign — tidak bisa masuk lagi</span></span>
