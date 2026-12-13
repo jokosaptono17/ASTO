@@ -162,7 +162,7 @@ document.addEventListener('alpine:init', () => {
         },
         get tone() {
             if (this.phase === 'locating') return 'neon';
-            return { inside: 'neon', outside: 'alarm', unverified: 'hivis', none: 'neon' }[this.place.status] ?? 'hivis';
+            return { inside: 'ok', outside: 'alarm', unverified: 'hivis', none: 'neon' }[this.place.status] ?? 'hivis';
         },
         verdict(code) { return this.verdicts[code]?.status ?? (this.phase === 'locating' ? 'locating' : 'unverified'); },
     }));
@@ -229,12 +229,12 @@ document.addEventListener('alpine:init', () => {
             this._tiles.jalan = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
             this._tiles.satelit.addTo(map);
             L.control.zoom({ position: 'topright' }).addTo(map);
-            others.forEach((o) => o.polygon?.length > 2 && L.polygon(o.polygon, { color: '#9fb5aa', weight: 1.5, dashArray: '4 4', fillOpacity: 0.06, interactive: false })
+            others.forEach((o) => o.polygon?.length > 2 && L.polygon(o.polygon, { color: window.themeColor?.('mist') || '#7f8ba6', weight: 1.5, dashArray: '4 4', fillOpacity: 0.06, interactive: false })
                 .bindTooltip(o.name, { permanent: true, direction: 'center', className: 'area-label' }).addTo(map));
-            this._poly = L.polygon([], { color: '#3dff8e', weight: 3, fillColor: '#3dff8e', fillOpacity: 0.16 }).addTo(map);
+            this._poly = L.polygon([], { color: '#46c3ff', weight: 3, fillColor: '#46c3ff', fillOpacity: 0.16 }).addTo(map);
             this._vertices = L.layerGroup().addTo(map);
             this._meRing = L.circle([0, 0], { radius: 1, color: '#ffc23d', weight: 1, fillOpacity: 0.12, interactive: false });
-            this._meDot = L.circleMarker([0, 0], { radius: 7, color: '#06120d', weight: 3, fillColor: '#ffc23d', fillOpacity: 1, interactive: false });
+            this._meDot = L.circleMarker([0, 0], { radius: 7, color: '#070b14', weight: 3, fillColor: '#ffc23d', fillOpacity: 1, interactive: false });
             map.on('click', (e) => this.points.push([+e.latlng.lat.toFixed(7), +e.latlng.lng.toFixed(7)]));
             map.on('dragstart', () => { this.follow = false; });
             this._map = map;
@@ -287,8 +287,8 @@ document.addEventListener('alpine:init', () => {
         },
         get quality() {
             if (!this.me) return { label: 'Menunggu GPS', tone: 'mist' };
-            if (this.me.acc <= 8) return { label: `GPS ±${this.me.acc} m · sangat baik`, tone: 'neon' };
-            if (this.me.acc <= 20) return { label: `GPS ±${this.me.acc} m · baik`, tone: 'neon' };
+            if (this.me.acc <= 8) return { label: `GPS ±${this.me.acc} m · sangat baik`, tone: 'ok' };
+            if (this.me.acc <= 20) return { label: `GPS ±${this.me.acc} m · baik`, tone: 'ok' };
             if (this.me.acc <= 40) return { label: `GPS ±${this.me.acc} m · sedang`, tone: 'hivis' };
             return { label: `GPS ±${this.me.acc} m · lemah`, tone: 'alarm' };
         },
@@ -330,8 +330,8 @@ document.addEventListener('alpine:init', () => {
         get myVerdict() {
             if (!this.me || this.points.length < 3) return null;
             const d = distanceToPolygon(this.me.lat, this.me.lng, this.points);
-            if (d === 0) return { tone: 'neon', text: 'Posisi Anda di dalam area' };
-            if (d <= this.buffer) return { tone: 'neon', text: `Posisi Anda ${fmtMeters(d)} dari garis — masih dalam toleransi` };
+            if (d === 0) return { tone: 'ok', text: 'Posisi Anda di dalam area' };
+            if (d <= this.buffer) return { tone: 'ok', text: `Posisi Anda ${fmtMeters(d)} dari garis — masih dalam toleransi` };
             return { tone: 'alarm', text: `Posisi Anda ${fmtMeters(d)} di luar area` };
         },
         get json() { return JSON.stringify(this.points); },
@@ -357,7 +357,7 @@ document.addEventListener('alpine:init', () => {
         get quality() {
             if (!this.me) return { label: 'Mencari sinyal GPS…', tone: 'mist' };
             const a = this.me.acc;
-            return a <= 8 ? { label: `±${a} m · sangat baik`, tone: 'neon' } : a <= 20 ? { label: `±${a} m · baik`, tone: 'neon' } : a <= 40 ? { label: `±${a} m · sedang`, tone: 'hivis' } : { label: `±${a} m · lemah`, tone: 'alarm' };
+            return a <= 8 ? { label: `±${a} m · sangat baik`, tone: 'ok' } : a <= 20 ? { label: `±${a} m · baik`, tone: 'ok' } : a <= 40 ? { label: `±${a} m · sedang`, tone: 'hivis' } : { label: `±${a} m · lemah`, tone: 'alarm' };
         },
         distTo(id) {
             const a = areas.find((x) => x.id === id);
@@ -375,8 +375,8 @@ document.addEventListener('alpine:init', () => {
             const mapped = areas.filter((a) => a.polygon?.length > 2);
             if (!mapped.length) return { tone: 'mist', text: 'Belum ada area yang dipetakan.' };
             const near = mapped.map((a) => ({ a, d: distanceToPolygon(this.me.lat, this.me.lng, a.polygon) })).sort((x, y) => x.d - y.d)[0];
-            if (near.d === 0) return { tone: 'neon', text: `Anda di dalam area ${near.a.name}` };
-            if (near.d <= near.a.buffer) return { tone: 'neon', text: `Anda ${fmtMeters(near.d)} dari ${near.a.name} — masih dalam toleransi` };
+            if (near.d === 0) return { tone: 'ok', text: `Anda di dalam area ${near.a.name}` };
+            if (near.d <= near.a.buffer) return { tone: 'ok', text: `Anda ${fmtMeters(near.d)} dari ${near.a.name} — masih dalam toleransi` };
             return { tone: 'hivis', text: `Di luar area. Terdekat: ${near.a.name} (${fmtMeters(near.d)})` };
         },
         copy() { if (this.me) { navigator.clipboard?.writeText(this.coords); this.$store.toast?.show('Koordinat disalin'); } },

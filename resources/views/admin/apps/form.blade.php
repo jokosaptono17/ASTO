@@ -62,8 +62,8 @@
 
             <section class="a-card space-y-4 p-5">
                 <div class="flex gap-2">
-                    <button type="button" @click="type = 'remix'" :class="type === 'remix' ? 'bg-neon text-[#04170d]' : 'bg-white/[0.05] text-fog'" class="rounded-full px-4 py-1.5 text-sm font-semibold">Pilih ikon</button>
-                    <label :class="type === 'image' ? 'bg-neon text-[#04170d]' : 'bg-white/[0.05] text-fog'" class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold">
+                    <button type="button" @click="type = 'remix'" :class="type === 'remix' ? 'bg-neon text-on-neon' : 'bg-fg/[0.05] text-fog'" class="rounded-full px-4 py-1.5 text-sm font-semibold">Pilih ikon</button>
+                    <label :class="type === 'image' ? 'bg-neon text-on-neon' : 'bg-fg/[0.05] text-fog'" class="cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold">
                         Unggah logo<input type="file" name="icon_file" accept="image/png,image/jpeg,image/webp,image/svg+xml" @change="pick($event)" class="sr-only">
                     </label>
                     <input type="hidden" name="icon_type" :value="type">
@@ -71,7 +71,7 @@
                 <div x-show="type === 'remix'">
                     <div class="grid grid-cols-8 gap-1.5 sm:grid-cols-12">
                         @foreach ($icons as $ic)
-                            <button type="button" @click="icon = '{{ $ic }}'" :class="icon === '{{ $ic }}' ? 'bg-neon/15 text-neon ring-1 ring-neon/60' : 'text-fog hover:bg-white/[0.06]'"
+                            <button type="button" @click="icon = '{{ $ic }}'" :class="icon === '{{ $ic }}' ? 'bg-neon/15 text-neon ring-1 ring-neon/60' : 'text-fog hover:bg-fg/[0.06]'"
                                     class="grid aspect-square place-items-center rounded-xl text-xl" title="{{ $ic }}"><i class="{{ $ic }}"></i></button>
                         @endforeach
                     </div>
@@ -85,9 +85,9 @@
                     <label class="label">Warna</label>
                     <div class="flex flex-wrap items-center gap-2">
                         @foreach ($colors as $c)
-                            <button type="button" @click="color = '{{ $c }}'" class="h-8 w-8 rounded-full ring-offset-2 ring-offset-bench transition" :class="color.toUpperCase() === '{{ $c }}' && 'ring-2 ring-white'" style="background: {{ $c }}" aria-label="Warna {{ $c }}"></button>
+                            <button type="button" @click="color = '{{ $c }}'" class="h-8 w-8 rounded-full ring-offset-2 ring-offset-bench transition" :class="color.toUpperCase() === '{{ $c }}' && 'ring-2 ring-ink'" style="background: {{ $c }}" aria-label="Warna {{ $c }}"></button>
                         @endforeach
-                        <input type="color" x-model="color" class="h-8 w-10 cursor-pointer rounded-lg border border-white/10 bg-transparent" aria-label="Warna lain">
+                        <input type="color" x-model="color" class="h-8 w-10 cursor-pointer rounded-lg border border-fg/10 bg-transparent" aria-label="Warna lain">
                         <input type="hidden" name="color" :value="color">
                     </div>
                 </div>
@@ -98,7 +98,7 @@
                     <label class="label">Tampil di</label>
                     <div class="grid gap-2 sm:grid-cols-3">
                         @foreach (\App\Models\AppLink::PLACEMENTS as $key => $label)
-                            <label class="cursor-pointer rounded-xl border px-3 py-2.5 text-sm transition" :class="placement === '{{ $key }}' ? 'border-neon/60 bg-neon/[0.07] text-ink' : 'border-white/10 text-fog'">
+                            <label class="cursor-pointer rounded-xl border px-3 py-2.5 text-sm transition" :class="placement === '{{ $key }}' ? 'border-neon/60 bg-neon/[0.07] text-ink' : 'border-fg/10 text-fog'">
                                 <input type="radio" name="placement" value="{{ $key }}" x-model="placement" class="sr-only">{{ $label }}
                             </label>
                         @endforeach
@@ -113,8 +113,8 @@
                     <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $app->sort_order) }}" class="field">
                 </div>
                 @foreach (['is_active' => ['Aktif', 'Tampil di portal'], 'new_tab' => ['Buka di tab baru', 'Portal tetap terbuka di belakang'], 'health_check' => ['Cek status otomatis', 'Lampu online/gangguan tiap 10 menit']] as $field => [$t, $d])
-                    <label class="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-3.5 text-sm">
-                        <input type="checkbox" name="{{ $field }}" value="1" @checked(old($field, $app->{$field})) class="h-5 w-5 accent-[var(--color-neon)]">
+                    <label class="flex items-center gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-sm">
+                        <input type="checkbox" name="{{ $field }}" value="1" @checked(old($field, $app->{$field})) class="h-5 w-5 accent-neon">
                         <span><span class="block font-semibold">{{ $t }}</span><span class="text-mist">{{ $d }}</span></span>
                     </label>
                 @endforeach
@@ -141,9 +141,9 @@
     </form>
 
     @if ($app->exists)
-        <form method="POST" action="{{ route('admin.apps.destroy', $app) }}" class="mt-8 border-t border-white/[0.06] pt-5" onsubmit="return confirm('Hapus {{ $app->name }} dari portal?')">
+        <form method="POST" action="{{ route('admin.apps.destroy', $app) }}" class="mt-8 border-t border-fg/[0.06] pt-5" onsubmit="return confirm('Hapus {{ $app->name }} dari portal?')">
             @csrf @method('DELETE')
-            <button class="inline-flex items-center gap-2 text-sm font-semibold text-red-300"><i class="ri-delete-bin-line text-lg"></i> Hapus aplikasi</button>
+            <button class="inline-flex items-center gap-2 text-sm font-semibold text-alarm-soft"><i class="ri-delete-bin-line text-lg"></i> Hapus aplikasi</button>
         </form>
     @endif
 </x-layouts.admin>

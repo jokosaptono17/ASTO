@@ -8,9 +8,9 @@
 
         <div x-show="open" x-transition:enter="transition duration-500 ease-[cubic-bezier(.2,1.2,.4,1)]" x-transition:enter-start="opacity-0 translate-y-16 sm:translate-y-6 sm:scale-90" x-transition:enter-end="opacity-100 translate-y-0 sm:scale-100"
              x-transition:leave="transition duration-200" x-transition:leave-end="opacity-0 translate-y-10"
-             class="relative w-full max-w-[440px] overflow-hidden rounded-t-[30px] border border-hivis/40 bg-bench pb-[env(safe-area-inset-bottom)] shadow-[0_0_80px_-16px_rgba(255,194,61,.55)] sm:rounded-[30px]">
+             class="relative w-full max-w-[440px] overflow-hidden rounded-t-[30px] border border-hivis/40 bg-bench pb-[env(safe-area-inset-bottom)] shadow-[0_0_80px_-16px_color-mix(in_oklab,var(--c-hivis)_55%,transparent)] sm:rounded-[30px]">
             <div class="relative overflow-hidden px-6 pt-7 pb-6 text-center">
-                <div class="absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_0%,rgba(255,194,61,.22),transparent_70%)]"></div>
+                <div class="absolute inset-0 bg-[radial-gradient(80%_70%_at_50%_0%,color-mix(in_oklab,var(--c-hivis)_22%,transparent),transparent_70%)]"></div>
                 <x-contour class="absolute -top-10 left-1/2 h-48 w-[520px] -translate-x-1/2 opacity-25" />
                 <span class="exam-medal relative mx-auto !h-20 !w-20 !rounded-[26px] !text-[44px]"><i class="ri-medal-2-fill"></i></span>
                 <p class="relative mt-4 text-sm font-semibold text-hivis">{{ $live ? 'Ujian Anda belum selesai' : 'Anda ditunjuk sebagai peserta' }}</p>
@@ -19,7 +19,7 @@
                     <p class="relative mt-2 inline-flex items-center gap-1.5 rounded-full border border-hivis/30 bg-hivis/10 px-3 py-1 text-sm font-semibold text-hivis"><i class="ri-user-star-line"></i> {{ $examNotice->label }}</p>
                 @endif
             </div>
-            <dl class="mx-6 grid grid-cols-3 divide-x divide-white/[0.07] rounded-2xl border border-white/[0.08] bg-white/[0.03] text-center">
+            <dl class="mx-6 grid grid-cols-3 divide-x divide-fg/[0.07] rounded-2xl border border-fg/[0.08] bg-fg/[0.03] text-center">
                 <div class="px-2 py-3"><dt class="text-[11px] text-mist">Soal</dt><dd class="font-display text-xl font-bold">{{ $exam->questionCount() }}</dd></div>
                 <div class="px-2 py-3"><dt class="text-[11px] text-mist">Waktu</dt><dd class="font-display text-xl font-bold">{{ $exam->duration_minutes }}<span class="text-sm font-medium text-mist"> mnt</span></dd></div>
                 <div class="px-2 py-3"><dt class="text-[11px] text-mist">{{ $live ? 'Sisa' : 'Tutup' }}</dt>

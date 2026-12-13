@@ -8,24 +8,24 @@
                     @include('portal.exams._home-card', ['exams' => $pending, 'user' => auth()->user()])
                 </div>
             @else
-                <div class="flex items-center gap-4 rounded-[22px] border border-dashed border-white/10 p-5">
-                    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/[0.05] text-mist"><i class="ri-medal-2-line text-3xl"></i></span>
+                <div class="flex items-center gap-4 rounded-[22px] border border-dashed border-fg/10 p-5">
+                    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-fg/[0.05] text-mist"><i class="ri-medal-2-line text-3xl"></i></span>
                     <p class="text-sm leading-relaxed text-mist">Belum ada ujian yang ditunjuk untuk Anda. Bila panitia memberi kode, masukkan di kolom kode.</p>
                 </div>
             @endif
 
             <section>
                 <h2 class="section-title">Riwayat ujian</h2>
-                <div class="mt-3 overflow-hidden rounded-2xl border border-white/[0.07] bg-bench">
+                <div class="mt-3 overflow-hidden rounded-2xl border border-fg/[0.07] bg-bench">
                     @forelse ($history as $a)
-                        <a href="{{ route('exams.result', $a) }}" class="flex items-center gap-3 border-b border-white/[0.05] px-4 py-3 last:border-0 hover:bg-white/[0.03]">
+                        <a href="{{ route('exams.result', $a) }}" class="flex items-center gap-3 border-b border-fg/[0.05] px-4 py-3 last:border-0 hover:bg-fg/[0.03]">
                             <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl {{ $a->status === 'disqualified' ? 'bg-alarm/10 text-alarm' : 'bg-hivis/10 text-hivis' }}"><i class="ri-medal-2-line text-xl"></i></span>
                             <span class="min-w-0 grow leading-tight">
                                 <span class="block truncate font-semibold">{{ $a->exam->title }}</span>
                                 <span class="text-xs text-mist">{{ $a->submitted_at?->locale('id')->translatedFormat('j M Y, H:i') }}@if ($a->attempt_no > 1) · percobaan {{ $a->attempt_no }} @endif</span>
                             </span>
                             @if ($a->exam->showsScore() && $a->status === 'submitted')
-                                <span class="text-right leading-tight"><span class="block font-display text-xl font-bold whitespace-nowrap {{ $a->passed() ? 'text-neon' : 'text-hivis' }}">{{ rtrim(rtrim(number_format($a->score, 2, ',', ''), '0'), ',') }}</span><span class="text-[11px] whitespace-nowrap text-mist">{{ $a->passed() ? 'Lulus' : 'Belum lulus' }}</span></span>
+                                <span class="text-right leading-tight"><span class="block font-display text-xl font-bold whitespace-nowrap {{ $a->passed() ? 'text-ok' : 'text-hivis' }}">{{ rtrim(rtrim(number_format($a->score, 2, ',', ''), '0'), ',') }}</span><span class="text-[11px] whitespace-nowrap text-mist">{{ $a->passed() ? 'Lulus' : 'Belum lulus' }}</span></span>
                             @else
                                 <span class="{{ \App\Models\ExamAttempt::STATUSES[$a->status]['chip'] }}">{{ $a->status === 'submitted' ? 'Terkirim' : \App\Models\ExamAttempt::STATUSES[$a->status]['label'] }}</span>
                             @endif

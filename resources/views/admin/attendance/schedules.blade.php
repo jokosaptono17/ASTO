@@ -13,12 +13,12 @@
                 @endphp
                 <article class="a-card overflow-hidden {{ $sc->is_active ? '' : 'opacity-55' }}" style="box-shadow: inset 3px 0 0 {{ $sc->type->color }}">
                     <div x-show="edit !== {{ $sc->id }}" class="flex flex-wrap items-center gap-4 p-4">
-                        <span class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style="background: color-mix(in oklab, {{ $sc->type->color }} 16%, transparent); color: {{ $sc->type->color }}"><i class="{{ $sc->type->icon }} text-2xl"></i></span>
+                        <span class="tint tint-bg grid h-12 w-12 shrink-0 place-items-center rounded-2xl" style="--tint: {{ $sc->type->color }}"><i class="{{ $sc->type->icon }} text-2xl"></i></span>
                         <div class="min-w-0 grow">
                             <p class="font-semibold">{{ $sc->type->name }} <span class="text-fog">{{ $sc->title }}</span> @unless ($sc->is_active) <span class="chip-berakhir ml-1">Nonaktif</span> @endunless</p>
                             <div class="mt-1.5 flex gap-1">
                                 @foreach (\App\Models\AttendanceSchedule::DAYS as $d => $label)
-                                    <span class="grid h-6 w-8 place-items-center rounded-md text-[11px] font-semibold {{ in_array($d, $days, true) ? 'bg-neon/15 text-neon' : 'bg-white/[0.04] text-mist/60' }}">{{ $label }}</span>
+                                    <span class="grid h-6 w-8 place-items-center rounded-md text-[11px] font-semibold {{ in_array($d, $days, true) ? 'bg-neon/15 text-neon' : 'bg-fg/[0.04] text-mist/60' }}">{{ $label }}</span>
                                 @endforeach
                             </div>
                             <p class="mt-1.5 text-xs text-mist">
@@ -45,7 +45,7 @@
                     <div x-show="edit === {{ $sc->id }}" x-cloak class="p-4">
                         @component('admin.attendance._schedule-form', ['schedule' => $sc, 'types' => $types, 'areas' => $areas, 'departments' => $departments])
                             <button type="button" @click="edit = null" class="btn-ghost !min-h-10 text-sm">Batal</button>
-                            <button type="submit" form="del-sc-{{ $sc->id }}" class="btn-ghost !min-h-10 text-sm text-red-300"><i class="ri-delete-bin-line"></i> Hapus</button>
+                            <button type="submit" form="del-sc-{{ $sc->id }}" class="btn-ghost !min-h-10 text-sm text-alarm-soft"><i class="ri-delete-bin-line"></i> Hapus</button>
                         @endcomponent
                         <form id="del-sc-{{ $sc->id }}" method="POST" action="{{ route('admin.attendance.schedules.destroy', $sc) }}" onsubmit="return confirm('Hapus jadwal ini? Riwayat absensinya tetap tersimpan.')">@csrf @method('DELETE')</form>
                     </div>

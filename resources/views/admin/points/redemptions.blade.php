@@ -28,17 +28,20 @@
             <p class="text-xs leading-relaxed text-mist"><i class="ri-information-line"></i> Bisa juga langsung scan QR kupon dengan kamera HP Anda — halaman penyerahan akan terbuka bila Anda sudah masuk sebagai admin.</p>
         </section>
 
-        <div class="min-w-0">
+        <div class="min-w-0" x-data="liveFilter()">
             <div class="mb-4 flex flex-wrap items-center gap-2">
                 @foreach (\App\Models\Redemption::STATUSES as $k => $s)
-                    <a href="{{ route('admin.points.redemptions.index', ['status' => $k]) }}" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold {{ $status === $k ? 'bg-neon text-[#04170d]' : 'bg-white/[0.06] text-fog' }}"><i class="{{ $s['icon'] }}"></i>{{ $s['label'] }} <span class="opacity-70">{{ $counts[$k] ?? 0 }}</span></a>
+                    <a href="{{ route('admin.points.redemptions.index', ['status' => $k]) }}" class="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold {{ $status === $k ? 'bg-neon text-on-neon' : 'bg-fg/[0.06] text-fog' }}"><i class="{{ $s['icon'] }}"></i>{{ $s['label'] }} <span class="opacity-70">{{ $counts[$k] ?? 0 }}</span></a>
                 @endforeach
-                <form class="ml-auto"><input type="hidden" name="status" value="{{ $status }}"><input name="q" value="{{ $q }}" placeholder="Cari kode / NRP / nama" class="field !w-60 !py-2 text-sm"></form>
+                <form x-ref="form" class="relative ml-auto w-full sm:w-64" role="search"><input type="hidden" name="status" value="{{ $status }}">
+                    <i class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" :class="busy ? 'ri-loader-4-line animate-spin text-neon' : 'ri-search-line text-mist'"></i>
+                    <input type="search" name="q" value="{{ $q }}" placeholder="Cari kode / NRP / nama" autocomplete="off" aria-label="Cari kupon" class="field !py-2 pl-9 text-sm"></form>
             </div>
+            <div id="kupon-hasil" data-live :class="busy && 'live-busy'" aria-live="polite">
             <div class="a-card overflow-hidden">
-                <ul class="divide-y divide-white/[0.05]">
+                <ul class="divide-y divide-fg/[0.05]">
                     @forelse ($redemptions as $r)
-                        <li><a href="{{ route('admin.points.redemptions.show', $r) }}" class="flex flex-wrap items-center gap-4 px-5 py-3.5 transition hover:bg-white/[0.02]">
+                        <li><a href="{{ route('admin.points.redemptions.show', $r) }}" class="flex flex-wrap items-center gap-4 px-5 py-3.5 transition hover:bg-fg/[0.02]">
                             <span class="h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-ridge">@if ($r->reward->imageUrl())<img src="{{ $r->reward->imageUrl() }}" alt="" class="h-full w-full object-cover">@else<span class="grid h-full place-items-center text-xl text-hivis"><i class="{{ $r->reward->categoryMeta()['icon'] }}"></i></span>@endif</span>
                             <span class="min-w-0 grow leading-tight">
                                 <span class="block truncate font-semibold">{{ $r->reward->name }}</span>
@@ -57,6 +60,7 @@
                 </ul>
             </div>
             <div class="mt-4">{{ $redemptions->links('admin.pagination') }}</div>
+            </div>
         </div>
     </div>
 </x-layouts.admin>

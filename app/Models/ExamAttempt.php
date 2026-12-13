@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class ExamAttempt extends Model
 {
     public const STATUSES = [
-        'in_progress' => ['label' => 'Mengerjakan', 'chip' => 'chip bg-sky-400/15 text-sky-300', 'icon' => 'ri-edit-2-line'],
+        'in_progress' => ['label' => 'Mengerjakan', 'chip' => 'chip bg-info/15 text-info', 'icon' => 'ri-edit-2-line'],
         'submitted' => ['label' => 'Selesai', 'chip' => 'chip chip-tayang', 'icon' => 'ri-checkbox-circle-line'],
         'disqualified' => ['label' => 'Diskualifikasi', 'chip' => 'chip chip-darurat', 'icon' => 'ri-forbid-2-line'],
     ];

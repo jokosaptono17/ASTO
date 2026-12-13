@@ -18,7 +18,7 @@
                     <div class="flex flex-wrap gap-2">
                         @foreach (\App\Models\Reward::CATEGORIES as $k => $c)
                             <label class="cursor-pointer"><input type="radio" name="category" value="{{ $k }}" x-model="cat" class="peer sr-only">
-                                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-hivis/60 peer-checked:bg-hivis/10 peer-checked:text-hivis"><i class="{{ $c['icon'] }}"></i>{{ $c['label'] }}</span></label>
+                                <span class="inline-flex items-center gap-1.5 rounded-full border border-fg/10 px-3 py-1.5 text-sm text-fog transition peer-checked:border-hivis/60 peer-checked:bg-hivis/10 peer-checked:text-hivis"><i class="{{ $c['icon'] }}"></i>{{ $c['label'] }}</span></label>
                         @endforeach
                     </div>
                 </div>
@@ -28,7 +28,7 @@
                 </div>
                 <div>
                     <label class="label" for="image">Foto (opsional)</label>
-                    <label for="image" class="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-4 transition hover:border-hivis/50">
+                    <label for="image" class="flex cursor-pointer items-center gap-4 rounded-2xl border border-dashed border-fg/15 bg-fg/[0.02] p-4 transition hover:border-hivis/50">
                         <i class="ri-image-add-line text-3xl text-hivis"></i>
                         <span class="text-sm"><span class="block font-semibold">Pilih foto JPG/PNG/WebP</span><span class="text-mist">Dipotong persegi 800×800 px</span></span>
                     </label>
@@ -59,8 +59,8 @@
                     <label class="label" for="sort_order">Urutan</label>
                     <input id="sort_order" name="sort_order" type="number" min="0" value="{{ old('sort_order', $reward->sort_order ?? 0) }}" class="field">
                 </div>
-                <label class="flex items-center gap-3 self-end rounded-2xl bg-white/[0.03] p-3.5 text-sm sm:col-span-2">
-                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $reward->is_active)) class="h-5 w-5 accent-[var(--color-neon)]">
+                <label class="flex items-center gap-3 self-end rounded-2xl bg-fg/[0.03] p-3.5 text-sm sm:col-span-2">
+                    <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $reward->is_active)) class="h-5 w-5 accent-neon">
                     <span><span class="block font-semibold">Tampil di katalog</span><span class="text-mist">Matikan untuk menyembunyikan sementara</span></span>
                 </label>
             </section>
@@ -73,7 +73,7 @@
 
         <aside class="lg:sticky lg:top-24 lg:self-start">
             <p class="label">Pratinjau di katalog</p>
-            <div class="mx-auto w-56 overflow-hidden rounded-2xl border border-white/[0.07] bg-bench shadow-2xl">
+            <div class="mx-auto w-56 overflow-hidden rounded-2xl border border-fg/[0.07] bg-bench shadow-2xl">
                 <div class="aspect-square bg-ridge">
                     <template x-if="preview"><img :src="preview" alt="" class="h-full w-full object-cover"></template>
                     <template x-if="!preview"><span class="grid h-full place-items-center text-5xl text-hivis/60"><i :class="icons[cat]"></i></span></template>
@@ -87,9 +87,9 @@
     </form>
 
     @if ($reward->exists)
-        <form method="POST" action="{{ route('admin.points.rewards.destroy', $reward) }}" class="mt-8 border-t border-white/[0.06] pt-5" onsubmit="return confirm('Hapus hadiah ini? Bila sudah pernah ditukar, hadiah dinonaktifkan.')">
+        <form method="POST" action="{{ route('admin.points.rewards.destroy', $reward) }}" class="mt-8 border-t border-fg/[0.06] pt-5" onsubmit="return confirm('Hapus hadiah ini? Bila sudah pernah ditukar, hadiah dinonaktifkan.')">
             @csrf @method('DELETE')
-            <button class="inline-flex items-center gap-2 text-sm font-semibold text-red-300"><i class="ri-delete-bin-line text-lg"></i> Hapus hadiah</button>
+            <button class="inline-flex items-center gap-2 text-sm font-semibold text-alarm-soft"><i class="ri-delete-bin-line text-lg"></i> Hapus hadiah</button>
         </form>
     @endif
 </x-layouts.admin>

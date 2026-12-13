@@ -9,9 +9,9 @@
     @endphp
 
     {{-- Sapaan dengan foto latar --}}
-    <section class="relative mb-5 overflow-hidden rounded-3xl border border-white/[0.08]">
+    <section class="is-dark relative mb-5 overflow-hidden rounded-3xl border border-fg/[0.08]">
         <img src="{{ $hero['src'] }}" alt="" class="absolute inset-0 h-full w-full object-cover">
-        <div class="absolute inset-0 bg-[linear-gradient(100deg,rgba(6,18,13,.95)_0%,rgba(6,18,13,.75)_45%,rgba(6,18,13,.35)_100%)]"></div>
+        <div class="absolute inset-0 bg-[linear-gradient(100deg,color-mix(in_oklab,var(--c-scrim)_95%,transparent)_0%,color-mix(in_oklab,var(--c-scrim)_75%,transparent)_45%,color-mix(in_oklab,var(--c-scrim)_35%,transparent)_100%)]"></div>
         <x-contour class="absolute inset-0 h-full w-full opacity-25 mix-blend-screen" />
         <div class="relative flex flex-wrap items-end gap-6 p-6 lg:p-8">
             <div class="grow">
@@ -22,7 +22,7 @@
                         <span class="font-semibold text-neon">{{ $attendance['open'] }} absen sedang dibuka</span> ·
                     @endif
                     {{ $attendance['present'] }} kehadiran hari ini
-                    @if ($attendance['risk']) · <span class="font-semibold text-red-300">{{ $attendance['risk'] }} fatigue risk</span> @endif
+                    @if ($attendance['risk']) · <span class="font-semibold text-alarm-soft">{{ $attendance['risk'] }} fatigue risk</span> @endif
                     · {{ $stats['campaignsLive'] }} kampanye tayang · {{ $stats['apps'] }} aplikasi aktif
                 </p>
             </div>
@@ -39,7 +39,7 @@
         <div class="a-card p-4">
             <p class="flex items-center gap-2 text-sm text-mist"><i class="ri-shield-user-line text-lg text-neon"></i>Akun aktif</p>
             <p class="mt-1 font-display text-3xl font-bold">{{ $stats['activated'] }}<span class="text-lg text-mist">/{{ $stats['users'] }}</span></p>
-            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div class="h-full rounded-full bg-neon" style="width: {{ $activation }}%"></div></div>
+            <div class="mt-3 h-1.5 overflow-hidden rounded-full bg-fg/[0.06]"><div class="h-full rounded-full bg-neon" style="width: {{ $activation }}%"></div></div>
             <p class="mt-1.5 text-xs text-mist">{{ $activation }}% sudah aktivasi</p>
         </div>
         <div class="a-card p-4">
@@ -95,24 +95,24 @@
                 <a href="{{ route('admin.attendance.index') }}" class="section-link">Kelola</a>
             </div>
             <div class="mt-4 grid grid-cols-4 gap-2 text-center">
-                <div class="rounded-xl bg-white/[0.04] py-2.5"><p class="font-display text-2xl font-bold">{{ $attendance['present'] }}</p><p class="text-[11px] text-mist">hadir</p></div>
-                <div class="rounded-xl bg-white/[0.04] py-2.5"><p class="font-display text-2xl font-bold {{ $attendance['coaching'] ? 'text-hivis' : '' }}">{{ $attendance['coaching'] }}</p><p class="text-[11px] text-mist">coaching</p></div>
-                <div class="rounded-xl bg-white/[0.04] py-2.5"><p class="font-display text-2xl font-bold {{ $attendance['risk'] ? 'text-alarm' : '' }}">{{ $attendance['risk'] }}</p><p class="text-[11px] text-mist">fatigue risk</p></div>
-                <div class="rounded-xl bg-white/[0.04] py-2.5"><p class="font-display text-2xl font-bold {{ $attendance['unverified'] ? 'text-hivis' : '' }}">{{ $attendance['unverified'] }}</p><p class="text-[11px] text-mist">lokasi ?</p></div>
+                <div class="rounded-xl bg-fg/[0.04] py-2.5"><p class="font-display text-2xl font-bold">{{ $attendance['present'] }}</p><p class="text-[11px] text-mist">hadir</p></div>
+                <div class="rounded-xl bg-fg/[0.04] py-2.5"><p class="font-display text-2xl font-bold {{ $attendance['coaching'] ? 'text-hivis' : '' }}">{{ $attendance['coaching'] }}</p><p class="text-[11px] text-mist">coaching</p></div>
+                <div class="rounded-xl bg-fg/[0.04] py-2.5"><p class="font-display text-2xl font-bold {{ $attendance['risk'] ? 'text-alarm' : '' }}">{{ $attendance['risk'] }}</p><p class="text-[11px] text-mist">fatigue risk</p></div>
+                <div class="rounded-xl bg-fg/[0.04] py-2.5"><p class="font-display text-2xl font-bold {{ $attendance['unverified'] ? 'text-hivis' : '' }}">{{ $attendance['unverified'] }}</p><p class="text-[11px] text-mist">lokasi ?</p></div>
             </div>
-            <ul class="mt-3 grow divide-y divide-white/[0.05]">
+            <ul class="mt-3 grow divide-y divide-fg/[0.05]">
                 @forelse ($todaySessions as $s)
                     @php $pct = $s->expected_count ? min(100, round($s->records_count / max(1, $s->expected_count) * 100)) : null; @endphp
                     <li>
                         <a href="{{ route('admin.attendance.show', $s) }}" class="flex items-center gap-3 py-2.5">
-                            <span class="grid h-9 w-9 shrink-0 place-items-center rounded-xl" style="background: color-mix(in oklab, {{ $s->type->color }} 16%, transparent); color: {{ $s->type->color }}"><i class="{{ $s->type->icon }}"></i></span>
+                            <span class="tint tint-bg grid h-9 w-9 shrink-0 place-items-center rounded-xl" style="--tint: {{ $s->type->color }}"><i class="{{ $s->type->icon }}"></i></span>
                             <span class="min-w-0 grow">
                                 <span class="flex items-center gap-2 text-sm font-medium"><span class="truncate">{{ $s->displayTitle() }}</span>
                                     @if ($s->isOpen()) <span class="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-neon"></span> @endif</span>
                                 <span class="text-xs text-mist">{{ $s->opens_at->format('H:i') }}–{{ $s->closes_at->format('H:i') }} · {{ $s->statusLabel() }}
-                                    @if ($s->risk_count) · <span class="text-red-300">{{ $s->risk_count }} risk</span> @endif</span>
+                                    @if ($s->risk_count) · <span class="text-alarm-soft">{{ $s->risk_count }} risk</span> @endif</span>
                                 @if ($pct !== null)
-                                    <span class="mt-1 block h-1 overflow-hidden rounded-full bg-white/[0.06]"><span class="block h-full rounded-full bg-neon" style="width: {{ $pct }}%"></span></span>
+                                    <span class="mt-1 block h-1 overflow-hidden rounded-full bg-fg/[0.06]"><span class="block h-full rounded-full bg-neon" style="width: {{ $pct }}%"></span></span>
                                 @endif
                             </span>
                             <span class="shrink-0 font-display text-lg font-bold">{{ $s->records_count }}<span class="text-sm text-mist">{{ $s->expected_count ? '/'.$s->expected_count : '' }}</span></span>
@@ -136,7 +136,7 @@
                         <x-app-icon :app="$row->app" variant="chip" :size="34" />
                         <div class="min-w-0 grow">
                             <div class="flex justify-between gap-2 text-sm"><span class="truncate font-medium">{{ $row->app->name }}</span><span class="font-display text-mist">{{ $row->total }}</span></div>
-                            <div class="mt-1 h-1.5 rounded-full bg-white/[0.06]"><div class="h-full rounded-full" style="width: {{ $row->total / $topMax * 100 }}%; background: {{ $row->app->color }}"></div></div>
+                            <div class="mt-1 h-1.5 rounded-full bg-fg/[0.06]"><div class="h-full rounded-full" style="width: {{ $row->total / $topMax * 100 }}%; background: {{ $row->app->color }}"></div></div>
                         </div>
                     </li>
                 @empty
@@ -156,7 +156,7 @@
                     @php $p = $d->total ? round($d->activated / $d->total * 100) : 0; @endphp
                     <li>
                         <div class="flex justify-between gap-2 text-sm"><span class="truncate">{{ $d->department }}</span><span class="shrink-0 font-display text-mist">{{ (int) $d->activated }}/{{ $d->total }}</span></div>
-                        <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-white/[0.06]"><div class="h-full rounded-full {{ $p >= 80 ? 'bg-neon' : ($p >= 40 ? 'bg-hivis' : 'bg-alarm') }}" style="width: {{ max(2, $p) }}%"></div></div>
+                        <div class="mt-1 h-1.5 overflow-hidden rounded-full bg-fg/[0.06]"><div class="h-full rounded-full {{ $p >= 80 ? 'bg-neon' : ($p >= 40 ? 'bg-hivis' : 'bg-alarm') }}" style="width: {{ max(2, $p) }}%"></div></div>
                     </li>
                 @empty
                     <li class="text-sm text-mist">Belum ada data seksi.</li>
@@ -170,7 +170,7 @@
                 <h2 class="font-display text-lg font-semibold">Status aplikasi</h2>
                 <a href="{{ route('admin.apps.index') }}" class="section-link">Kelola</a>
             </div>
-            <ul class="mt-3 divide-y divide-white/[0.05]">
+            <ul class="mt-3 divide-y divide-fg/[0.05]">
                 @forelse ($health->take(8) as $app)
                     <li class="flex items-center gap-3 py-2">
                         <x-app-icon :app="$app" variant="chip" :size="30" />
@@ -196,7 +196,7 @@
                 <h2 class="font-display text-lg font-semibold">Jadwal kampanye</h2>
                 <a href="{{ route('admin.campaigns.index') }}" class="section-link">Kelola</a>
             </div>
-            <ul class="mt-3 divide-y divide-white/[0.05]">
+            <ul class="mt-3 divide-y divide-fg/[0.05]">
                 @forelse ($endingSoon->concat($scheduled) as $c)
                     <li class="flex items-center gap-3 py-2.5">
                         <img src="{{ $c->imageUrl() }}" alt="" class="h-12 w-10 shrink-0 rounded-lg object-cover">

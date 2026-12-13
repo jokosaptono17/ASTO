@@ -23,8 +23,8 @@ class PointService
 {
     /** Level berdasarkan total poin yang pernah diperoleh. */
     public const LEVELS = [
-        ['name' => 'Rookie', 'min' => 0, 'color' => '#9fb5aa'],
-        ['name' => 'Skilled', 'min' => 250, 'color' => '#3dff8e'],
+        ['name' => 'Rookie', 'min' => 0, 'color' => '#94a3b8'],
+        ['name' => 'Skilled', 'min' => 250, 'color' => '#3ee0a1'],
         ['name' => 'Expert', 'min' => 1000, 'color' => '#5ab8ff'],
         ['name' => 'Master', 'min' => 3000, 'color' => '#ffc23d'],
         ['name' => 'Legend', 'min' => 7500, 'color' => '#ff7ad9'],

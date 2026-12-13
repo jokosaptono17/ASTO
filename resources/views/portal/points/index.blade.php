@@ -29,18 +29,18 @@
             <section>
                 <div class="flex items-center justify-between gap-2">
                     <h2 class="section-title">Riwayat poin</h2>
-                    <div class="flex gap-1 rounded-full bg-white/[0.05] p-1 text-xs font-semibold">
+                    <div class="flex gap-1 rounded-full bg-fg/[0.05] p-1 text-xs font-semibold">
                         @foreach (['semua' => 'Semua', 'masuk' => 'Masuk', 'keluar' => 'Keluar'] as $k => $l)
-                            <a href="{{ route('points.index', $k === 'semua' ? [] : ['riwayat' => $k]) }}#riwayat" class="rounded-full px-3 py-1.5 transition {{ $filter === $k ? 'bg-neon text-[#04170d]' : 'text-fog hover:text-ink' }}">{{ $l }}</a>
+                            <a href="{{ route('points.index', $k === 'semua' ? [] : ['riwayat' => $k]) }}#riwayat" class="rounded-full px-3 py-1.5 transition {{ $filter === $k ? 'bg-neon text-on-neon' : 'text-fog hover:text-ink' }}">{{ $l }}</a>
                         @endforeach
                     </div>
                 </div>
-                <div id="riwayat" class="mt-3 overflow-hidden rounded-2xl border border-white/[0.07] bg-bench">
+                <div id="riwayat" class="mt-3 overflow-hidden rounded-2xl border border-fg/[0.07] bg-bench">
                     @forelse ($transactions->groupBy(fn ($t) => $t->created_at->toDateString()) as $date => $items)
-                        <p class="border-b border-white/[0.05] bg-white/[0.02] px-4 py-2 text-xs font-semibold text-mist">{{ $date === today()->toDateString() ? 'Hari ini, '.\Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('j F') : ($date === today()->subDay()->toDateString() ? 'Kemarin' : \Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('l, j F Y')) }}</p>
+                        <p class="border-b border-fg/[0.05] bg-fg/[0.02] px-4 py-2 text-xs font-semibold text-mist">{{ $date === today()->toDateString() ? 'Hari ini, '.\Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('j F') : ($date === today()->subDay()->toDateString() ? 'Kemarin' : \Illuminate\Support\Carbon::parse($date)->locale('id')->translatedFormat('l, j F Y')) }}</p>
                         @foreach ($items as $t)
-                            <div class="flex items-center gap-3 border-b border-white/[0.04] px-4 py-3 last:border-0">
-                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl {{ $t->amount > 0 ? 'bg-neon/10 text-neon' : 'bg-white/[0.06] text-fog' }}"><i class="{{ $t->icon() }} text-lg"></i></span>
+                            <div class="flex items-center gap-3 border-b border-fg/[0.04] px-4 py-3 last:border-0">
+                                <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl {{ $t->amount > 0 ? 'bg-neon/10 text-neon' : 'bg-fg/[0.06] text-fog' }}"><i class="{{ $t->icon() }} text-lg"></i></span>
                                 <span class="min-w-0 grow leading-tight">
                                     <span class="block truncate text-[14.5px] font-medium">{{ $t->description }}</span>
                                     <span class="text-xs text-mist">{{ \App\Models\PointTransaction::KINDS[$t->kind]['label'] }} · {{ $t->created_at->format('H:i') }}</span>
@@ -72,7 +72,7 @@
                     <div class="scroller mt-3 lg:grid lg:grid-cols-2 lg:gap-3 lg:overflow-visible lg:px-0">
                         @foreach ($picks as $r)
                             @php $short = max(0, $r->cost - $user->points_balance); @endphp
-                            <a href="{{ route('points.rewards') }}#hadiah-{{ $r->id }}" class="w-[42%] min-w-[150px] shrink-0 overflow-hidden rounded-2xl border border-white/[0.07] bg-bench lg:w-auto lg:min-w-0">
+                            <a href="{{ route('points.rewards') }}#hadiah-{{ $r->id }}" class="w-[42%] min-w-[150px] shrink-0 overflow-hidden rounded-2xl border border-fg/[0.07] bg-bench lg:w-auto lg:min-w-0">
                                 <span class="relative block aspect-square bg-ridge">
                                     @if ($r->imageUrl()) <img src="{{ $r->imageUrl() }}" alt="" class="h-full w-full object-cover" loading="lazy">
                                     @else <span class="grid h-full place-items-center text-4xl text-hivis/70"><i class="{{ $r->categoryMeta()['icon'] }}"></i></span> @endif
@@ -89,7 +89,7 @@
             @endif
 
             {{-- Cara dapat poin --}}
-            <section id="cara-dapat" class="scroll-mt-24 rounded-2xl border border-white/[0.07] bg-bench p-4">
+            <section id="cara-dapat" class="scroll-mt-24 rounded-2xl border border-fg/[0.07] bg-bench p-4">
                 <h2 class="font-display text-lg font-semibold">Cara dapat poin</h2>
                 <ul class="mt-3 space-y-2.5">
                     @foreach ($rules as $rule)
@@ -105,11 +105,11 @@
                         <span class="font-display font-bold text-hivis">Bonus</span>
                     </li>
                 </ul>
-                <p class="mt-3 rounded-xl bg-white/[0.03] px-3 py-2 text-xs leading-relaxed text-mist"><i class="ri-information-line"></i> Poin tidak bisa dibeli, dicairkan, atau ditransfer. Isi jam tidur dengan jujur — tidak memengaruhi poin.</p>
+                <p class="mt-3 rounded-xl bg-fg/[0.03] px-3 py-2 text-xs leading-relaxed text-mist"><i class="ri-information-line"></i> Poin tidak bisa dibeli, dicairkan, atau ditransfer. Isi jam tidur dengan jujur — tidak memengaruhi poin.</p>
             </section>
 
             {{-- Peringkat --}}
-            <section class="rounded-2xl border border-white/[0.07] bg-bench p-4">
+            <section class="rounded-2xl border border-fg/[0.07] bg-bench p-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-display text-lg font-semibold">Peringkat bulan ini</h2>
                     <span class="text-xs text-mist">{{ now()->locale('id')->translatedFormat('F Y') }}</span>
@@ -118,7 +118,7 @@
                     @forelse ($leaders as $i => $row)
                         @php $me = $row['user']->id === $user->id; @endphp
                         <li class="flex items-center gap-3 rounded-xl px-2 py-1.5 {{ $me ? 'bg-neon/10 ring-1 ring-neon/30' : '' }}">
-                            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-sm font-bold {{ [0 => 'bg-[#ffd76a] text-[#5a3600]', 1 => 'bg-[#d8e2dc] text-[#24302a]', 2 => 'bg-[#e0a46b] text-[#3d220a]'][$i] ?? 'bg-white/[0.06] text-fog' }}">{{ $i + 1 }}</span>
+                            <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-sm font-bold {{ [0 => 'bg-[#ffd76a] text-[#5a3600]', 1 => 'bg-[#d8e2dc] text-[#24302a]', 2 => 'bg-[#e0a46b] text-[#3d220a]'][$i] ?? 'bg-fg/[0.06] text-fog' }}">{{ $i + 1 }}</span>
                             <span class="min-w-0 grow leading-tight"><span class="block truncate text-sm font-medium">{{ $row['user']->displayName() }}{{ $me ? ' (Anda)' : '' }}</span><span class="block truncate text-[11px] text-mist">{{ $row['user']->department }}</span></span>
                             <span class="flex items-center gap-1 font-display text-sm font-bold text-hivis"><x-coin :size="14" />{{ number_format($row['total'], 0, ',', '.') }}</span>
                         </li>
@@ -127,7 +127,7 @@
                     @endforelse
                 </ol>
                 @if ($myRank && $myRank > $leaders->count())
-                    <p class="mt-2 border-t border-white/[0.06] pt-2 text-center text-sm text-fog">Posisi Anda: <b class="text-neon">#{{ $myRank }}</b></p>
+                    <p class="mt-2 border-t border-fg/[0.06] pt-2 text-center text-sm text-fog">Posisi Anda: <b class="text-neon">#{{ $myRank }}</b></p>
                 @endif
             </section>
         </aside>

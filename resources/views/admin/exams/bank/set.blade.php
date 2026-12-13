@@ -6,20 +6,22 @@
     </x-slot:actions>
     @include('admin.exams._tabs')
 
+    <div x-data="liveFilter()">
     <div class="mb-5 flex flex-wrap items-center gap-2">
         <a href="{{ route('admin.exams.bank') }}" class="text-sm text-mist hover:text-ink"><i class="ri-arrow-left-line"></i> Semua paket</a>
-        <span class="mx-1 h-4 w-px bg-white/10"></span>
+        <span class="mx-1 h-4 w-px bg-fg/10"></span>
         @foreach ([null => 'Semua', 'gambar' => 'Bergambar', 'nonaktif' => 'Nonaktif'] as $k => $l)
-            <a href="{{ route('admin.exams.bank.set', [$set, 'tampil' => $k, 'q' => $q]) }}" class="rounded-full px-3 py-1.5 text-sm font-semibold {{ $filter == $k ? 'bg-neon text-[#04170d]' : 'bg-white/[0.06] text-fog' }}">{{ $l }}</a>
+            <a href="{{ route('admin.exams.bank.set', [$set, 'tampil' => $k, 'q' => $q]) }}" class="rounded-full px-3 py-1.5 text-sm font-semibold {{ $filter == $k ? 'bg-neon text-on-neon' : 'bg-fg/[0.06] text-fog' }}">{{ $l }}</a>
         @endforeach
-        <form method="GET" class="ml-auto w-full sm:w-72"><input type="hidden" name="tampil" value="{{ $filter }}">
-            <div class="relative"><i class="ri-search-line pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-mist"></i><input name="q" value="{{ $q }}" type="search" placeholder="Cari di paket ini…" class="field !py-2 !pl-9 text-sm"></div>
+        <form x-ref="form" method="GET" class="ml-auto w-full sm:w-72" role="search"><input type="hidden" name="tampil" value="{{ $filter }}">
+            <div class="relative"><i class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2" :class="busy ? 'ri-loader-4-line animate-spin text-neon' : 'ri-search-line text-mist'"></i><input name="q" value="{{ $q }}" type="search" autocomplete="off" aria-label="Cari di paket ini" placeholder="Cari di paket ini…" class="field !py-2 !pl-9 text-sm"></div>
         </form>
     </div>
 
+    <div id="soal-hasil" data-live :class="busy && 'live-busy'" aria-live="polite">
     @if ($exams->isNotEmpty())
         <p class="mb-4 flex flex-wrap items-center gap-2 text-sm text-mist"><i class="ri-medal-2-line text-hivis"></i> Dipakai di:
-            @foreach ($exams as $e) <a href="{{ route('admin.exams.show', $e) }}" class="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-fog hover:text-ink">{{ $e->title }}</a> @endforeach
+            @foreach ($exams as $e) <a href="{{ route('admin.exams.show', $e) }}" class="rounded-full bg-fg/[0.06] px-2.5 py-0.5 text-fog hover:text-ink">{{ $e->title }}</a> @endforeach
         </p>
     @endif
 
@@ -36,7 +38,7 @@
                         @endif
                         <ul class="mt-3 grid gap-1.5 text-sm md:grid-cols-2">
                             @foreach ($opts as $k => $t)
-                                <li class="flex gap-2 rounded-xl px-3 py-1.5 {{ $k === $question->answer ? 'bg-neon/10 text-ink ring-1 ring-neon/30' : 'bg-white/[0.03] text-fog' }}"><span class="font-display font-bold {{ $k === $question->answer ? 'text-neon' : 'text-mist' }}">{{ $k }}</span><span>{{ $t }}</span></li>
+                                <li class="flex gap-2 rounded-xl px-3 py-1.5 {{ $k === $question->answer ? 'bg-neon/10 text-ink ring-1 ring-neon/30' : 'bg-fg/[0.03] text-fog' }}"><span class="font-display font-bold {{ $k === $question->answer ? 'text-neon' : 'text-mist' }}">{{ $k }}</span><span>{{ $t }}</span></li>
                             @endforeach
                         </ul>
                         @if ($question->explanation) <p class="mt-2 text-sm text-mist"><i class="ri-lightbulb-line text-hivis"></i> {{ $question->explanation }}</p> @endif
@@ -48,7 +50,7 @@
                     </div>
                 </div>
                 @if ($rate !== null)
-                    <p class="mt-3 border-t border-white/[0.05] pt-2 text-xs text-mist">Dijawab {{ $question->answers_count }}× · <span class="{{ $rate < 30 ? 'text-alarm' : ($rate < 60 ? 'text-hivis' : 'text-neon') }}">{{ $rate }}% benar</span></p>
+                    <p class="mt-3 border-t border-fg/[0.05] pt-2 text-xs text-mist">Dijawab {{ $question->answers_count }}× · <span class="{{ $rate < 30 ? 'text-alarm' : ($rate < 60 ? 'text-hivis' : 'text-neon') }}">{{ $rate }}% benar</span></p>
                 @endif
             </article>
         @empty
@@ -60,6 +62,8 @@
         @endforelse
     </div>
     <div class="mt-4">{{ $questions->links('admin.pagination') }}</div>
+    </div>
+    </div>
 
     <details class="a-card mt-8 p-5">
         <summary class="cursor-pointer font-semibold text-fog"><i class="ri-settings-3-line"></i> Pengaturan paket</summary>
@@ -69,9 +73,9 @@
             <div><label class="label">Keterangan</label><input name="description" value="{{ $set->description }}" maxlength="500" class="field"></div>
             <button class="btn-neon !min-h-[50px] text-sm">Simpan</button>
         </form>
-        <form method="POST" action="{{ route('admin.exams.bank.destroy-set', $set) }}" onsubmit="return confirm('Hapus paket {{ $set->name }} beserta semua soalnya?')" class="mt-4 border-t border-white/[0.06] pt-4">
+        <form method="POST" action="{{ route('admin.exams.bank.destroy-set', $set) }}" onsubmit="return confirm('Hapus paket {{ $set->name }} beserta semua soalnya?')" class="mt-4 border-t border-fg/[0.06] pt-4">
             @csrf @method('DELETE')
-            <button class="text-sm font-semibold text-red-300 hover:underline"><i class="ri-delete-bin-line"></i> Hapus paket beserta soalnya</button>
+            <button class="text-sm font-semibold text-alarm-soft hover:underline"><i class="ri-delete-bin-line"></i> Hapus paket beserta soalnya</button>
         </form>
     </details>
 </x-layouts.admin>

@@ -8,13 +8,13 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class AttendanceRecord extends Model
 {
     public const FATIGUE = [
-        'fit' => ['label' => 'Fit to Work', 'tone' => 'neon', 'icon' => 'ri-checkbox-circle-fill'],
+        'fit' => ['label' => 'Fit to Work', 'tone' => 'ok', 'icon' => 'ri-checkbox-circle-fill'],
         'coaching' => ['label' => 'Coaching Atasan', 'tone' => 'hivis', 'icon' => 'ri-user-voice-fill'],
         'risk' => ['label' => 'Fatigue Risk', 'tone' => 'alarm', 'icon' => 'ri-alarm-warning-fill'],
     ];
 
     public const GEO = [
-        'inside' => ['label' => 'Di area', 'tone' => 'neon', 'icon' => 'ri-map-pin-2-fill'],
+        'inside' => ['label' => 'Di area', 'tone' => 'ok', 'icon' => 'ri-map-pin-2-fill'],
         'unverified' => ['label' => 'Lokasi tidak terverifikasi', 'tone' => 'hivis', 'icon' => 'ri-map-pin-line'],
         'none' => ['label' => 'Tanpa cek lokasi', 'tone' => 'mist', 'icon' => 'ri-map-pin-line'],
     ];

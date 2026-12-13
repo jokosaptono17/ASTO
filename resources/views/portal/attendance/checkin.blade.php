@@ -2,7 +2,7 @@
     @include('portal._topbar', ['heading' => 'Absen', 'back' => route('attendance.scan')])
 
     <div class="space-y-5 px-4 lg:mx-auto lg:max-w-2xl lg:px-0">
-        <section class="rounded-[22px] border border-white/[0.07] bg-bench p-4" style="box-shadow: inset 3px 0 0 {{ $session->type->color }}">
+        <section class="rounded-[22px] border border-fg/[0.07] bg-bench p-4" style="box-shadow: inset 3px 0 0 {{ $session->type->color }}">
             @include('portal.attendance._session-head', ['session' => $session])
         </section>
 
@@ -13,13 +13,13 @@
             @endphp
             <section class="relative overflow-hidden rounded-[26px] border border-neon/30 bg-gradient-to-b from-neon/[0.12] to-transparent px-5 pt-7 pb-6 text-center">
                 <x-contour class="absolute -top-10 left-0 h-48 w-full opacity-40" />
-                <div class="relative mx-auto grid h-20 w-20 place-items-center rounded-full bg-neon text-[#04170d] {{ $fresh ? 'checkin-pop' : '' }}">
+                <div class="relative mx-auto grid h-20 w-20 place-items-center rounded-full bg-neon text-on-neon {{ $fresh ? 'checkin-pop' : '' }}">
                     <i class="ri-check-line text-5xl"></i>
                 </div>
                 <h2 class="relative mt-4 font-display text-2xl font-bold">{{ $fresh ? 'Absen tercatat!' : 'Anda sudah absen' }}</h2>
                 <p class="relative mt-1 text-fog">{{ $record->checked_in_at->locale('id')->translatedFormat('l, j F Y · H:i') }}</p>
                 <div class="relative mt-4 flex flex-wrap justify-center gap-2">
-                    <span class="chip bg-white/[0.06] text-fog">{{ $record->role === 'pemateri' ? '⭐ Pemateri' : 'Audience' }}</span>
+                    <span class="chip bg-fg/[0.06] text-fog">{{ $record->role === 'pemateri' ? '⭐ Pemateri' : 'Audience' }}</span>
                     @if ($record->is_late) <span class="chip-penting"><i class="ri-time-line"></i> Terlambat</span> @elseif ($session->late_after !== null) <span class="chip-tayang"><i class="ri-time-line"></i> Tepat waktu</span> @endif
                     @if ($record->geo_status === 'inside') <span class="chip-tayang"><i class="ri-map-pin-2-fill"></i> {{ $record->location?->name }}</span>
                     @elseif ($record->geo_status === 'unverified') <span class="chip bg-hivis/15 text-hivis"><i class="ri-map-pin-line"></i> Lokasi diperiksa GL</span> @endif
@@ -27,9 +27,9 @@
             </section>
 
             @if ($f)
-                <section class="rounded-2xl border p-4 {{ ['neon' => 'border-neon/30 bg-neon/[0.06]', 'hivis' => 'border-hivis/40 bg-hivis/[0.08]', 'alarm' => 'border-alarm/50 bg-alarm/10'][$f['tone']] }}">
+                <section class="rounded-2xl border p-4 {{ ['ok' => 'border-ok/30 bg-ok/[0.06]', 'neon' => 'border-neon/30 bg-neon/[0.06]', 'hivis' => 'border-hivis/40 bg-hivis/[0.08]', 'alarm' => 'border-alarm/50 bg-alarm/10'][$f['tone']] }}">
                     <div class="flex items-center gap-3">
-                        <i class="{{ $f['icon'] }} text-3xl {{ ['neon' => 'text-neon', 'hivis' => 'text-hivis', 'alarm' => 'text-alarm'][$f['tone']] }}"></i>
+                        <i class="{{ $f['icon'] }} text-3xl {{ ['ok' => 'text-ok', 'neon' => 'text-neon', 'hivis' => 'text-hivis', 'alarm' => 'text-alarm'][$f['tone']] }}"></i>
                         <div>
                             <p class="font-display text-lg font-semibold">{{ $f['label'] }}</p>
                             <p class="text-sm text-fog">Tidur {{ $record->sleepLabel() }} ({{ substr($record->sleep_at, 0, 5) }}–{{ substr($record->wake_at, 0, 5) }})</p>
@@ -49,14 +49,14 @@
             </div>
 
         @elseif ($state === 'terjadwal')
-            <div class="rounded-2xl border border-white/[0.07] bg-bench p-6 text-center">
+            <div class="rounded-2xl border border-fg/[0.07] bg-bench p-6 text-center">
                 <i class="ri-hourglass-2-line text-4xl text-hivis"></i>
                 <p class="mt-3 font-semibold">Absen belum dibuka</p>
                 <p class="mt-1 text-sm text-mist">Dibuka {{ $session->opens_at->locale('id')->translatedFormat('l, j M · H:i') }}.</p>
             </div>
 
         @elseif ($state === 'selesai')
-            <div class="rounded-2xl border border-white/[0.07] bg-bench p-6 text-center">
+            <div class="rounded-2xl border border-fg/[0.07] bg-bench p-6 text-center">
                 <i class="ri-lock-line text-4xl text-mist"></i>
                 <p class="mt-3 font-semibold">Sesi ini sudah ditutup</p>
                 <p class="mt-1 text-sm text-mist">Kalau Anda hadir tapi belum tercatat, sampaikan ke host{{ $session->host ? ' ('.$session->host->displayName().')' : '' }}.</p>
@@ -85,9 +85,9 @@
                     <input type="hidden" name="lat" :value="lat"><input type="hidden" name="lng" :value="lng"><input type="hidden" name="acc" :value="acc">
                     @if ($checkGps)
                         <section class="flex items-start gap-3 rounded-2xl border p-3.5 transition-colors" aria-live="polite"
-                                 :class="{ locating: 'border-white/10 bg-bench', inside: 'border-neon/40 bg-neon/[0.07]', outside: 'border-alarm/50 bg-alarm/10', unverified: 'border-hivis/40 bg-hivis/[0.08]', none: 'border-white/10 bg-bench' }[status]">
+                                 :class="{ locating: 'border-fg/10 bg-bench', inside: 'border-neon/40 bg-neon/[0.07]', outside: 'border-alarm/50 bg-alarm/10', unverified: 'border-hivis/40 bg-hivis/[0.08]', none: 'border-fg/10 bg-bench' }[status]">
                             <span class="relative grid h-11 w-11 shrink-0 place-items-center rounded-xl"
-                                  :class="{ locating: 'bg-white/[0.06] text-neon', inside: 'bg-neon/15 text-neon', outside: 'bg-alarm/15 text-alarm', unverified: 'bg-hivis/15 text-hivis', none: 'bg-white/[0.06] text-mist' }[status]">
+                                  :class="{ locating: 'bg-fg/[0.06] text-neon', inside: 'bg-neon/15 text-neon', outside: 'bg-alarm/15 text-alarm', unverified: 'bg-hivis/15 text-hivis', none: 'bg-fg/[0.06] text-mist' }[status]">
                                 <i class="text-2xl" :class="{ locating: 'ri-focus-3-line animate-pulse', inside: 'ri-map-pin-2-fill', outside: 'ri-map-pin-range-line', unverified: 'ri-map-pin-line', none: 'ri-map-pin-line' }[status]"></i>
                             </span>
                             <div class="min-w-0 grow leading-snug">
@@ -101,8 +101,8 @@
                 @error('geo') <p class="error !mt-0 rounded-xl bg-alarm/10 px-3 py-2"><i class="ri-map-pin-range-line mt-0.5"></i>{{ $message }}</p> @enderror
                 @error('device') <p class="error !mt-0 rounded-xl bg-alarm/10 px-3 py-2"><i class="ri-smartphone-line mt-0.5"></i>{{ $message }}</p> @enderror
                 {{-- Identitas dari akun --}}
-                <section class="flex items-center gap-3 rounded-2xl border border-white/[0.07] bg-bench p-3.5">
-                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-neon font-display font-bold text-[#04170d]">{{ $user->initials() }}</span>
+                <section class="flex items-center gap-3 rounded-2xl border border-fg/[0.07] bg-bench p-3.5">
+                    <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-neon font-display font-bold text-on-neon">{{ $user->initials() }}</span>
                     <div class="min-w-0 grow leading-tight">
                         <p class="truncate font-semibold">{{ $user->displayName() }}</p>
                         <p class="truncate text-sm text-mist"><span class="font-display text-neon-soft">{{ $user->nrp }}</span> · {{ $user->department ?: '–' }} · {{ $user->position ?: '–' }}</p>
@@ -118,7 +118,7 @@
                         <p class="label">Peran Anda</p>
                         <div class="grid grid-cols-2 gap-2" x-data="{ role: @js(old('role', 'audience')) }">
                             @foreach (['audience' => ['Audience', 'ri-group-line', 'Peserta'], 'pemateri' => ['Pemateri', 'ri-mic-line', 'Membawakan materi']] as $key => [$label, $icon, $hint])
-                                <label class="flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition" :class="role === '{{ $key }}' ? 'border-neon/60 bg-neon/[0.08]' : 'border-white/10'">
+                                <label class="flex cursor-pointer items-center gap-3 rounded-2xl border p-3.5 transition" :class="role === '{{ $key }}' ? 'border-neon/60 bg-neon/[0.08]' : 'border-fg/10'">
                                     <input type="radio" name="role" value="{{ $key }}" x-model="role" class="sr-only">
                                     <i class="{{ $icon }} text-2xl" :class="role === '{{ $key }}' ? 'text-neon' : 'text-mist'"></i>
                                     <span class="leading-tight"><span class="block font-semibold">{{ $label }}</span><span class="text-xs text-mist">{{ $hint }}</span></span>
@@ -130,7 +130,7 @@
                 @endif
 
                 @if ($session->type->track_fatigue)
-                    <section class="rounded-2xl border border-white/[0.07] bg-bench p-4">
+                    <section class="rounded-2xl border border-fg/[0.07] bg-bench p-4">
                         <p class="flex items-center gap-2 font-semibold"><i class="ri-moon-clear-line text-xl text-neon"></i> Cek fatigue</p>
                         <p class="mt-0.5 text-sm text-mist">Jam tidur terakhir sebelum masuk kerja.</p>
                         <div class="mt-4 grid grid-cols-2 gap-3">
@@ -152,9 +152,9 @@
                                 <span class="font-display text-2xl font-bold" :class="toneText" x-text="label"></span>
                                 <span class="chip" :class="toneChip" x-text="status"></span>
                             </div>
-                            <div class="relative mt-2 h-2.5 overflow-hidden rounded-full bg-white/[0.06]">
-                                <div class="absolute inset-y-0 left-[62.5%] w-px bg-white/30"></div>
-                                <div class="absolute inset-y-0 left-[75%] w-px bg-white/30"></div>
+                            <div class="relative mt-2 h-2.5 overflow-hidden rounded-full bg-fg/[0.06]">
+                                <div class="absolute inset-y-0 left-[62.5%] w-px bg-fg/30"></div>
+                                <div class="absolute inset-y-0 left-[75%] w-px bg-fg/30"></div>
                                 <div class="h-full rounded-full transition-all duration-300" :class="toneBar" :style="`width: ${Math.min(100, minutes / 480 * 100)}%`"></div>
                             </div>
                             <div class="relative mt-1 h-4 text-[11px] text-mist"><span class="absolute left-0">0</span><span class="absolute left-[62.5%] -translate-x-1/2">5 j</span><span class="absolute left-[75%] -translate-x-1/2">6 j</span><span class="absolute right-0">8 j</span></div>

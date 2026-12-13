@@ -16,7 +16,7 @@
                     <input type="file" name="hero" accept="image/jpeg,image/png,image/webp" class="sr-only" @change="const f = $event.target.files[0]; if (f) { preview = URL.createObjectURL(f); reset = false }">
                 </label>
                 @if ($heroCustom)
-                    <label class="flex items-center gap-2 text-sm text-fog"><input type="checkbox" name="hero_reset" value="1" x-model="reset" class="h-4 w-4 accent-[var(--color-neon)]"> Kembalikan ke foto bawaan</label>
+                    <label class="flex items-center gap-2 text-sm text-fog"><input type="checkbox" name="hero_reset" value="1" x-model="reset" class="h-4 w-4 accent-neon"> Kembalikan ke foto bawaan</label>
                 @endif
                 <p class="w-full text-xs text-mist">Disarankan foto lanskap ≥ 1920 px lebar (mis. foto jobsite ASTO). Dipotong otomatis ke rasio 2:1. Pastikan foto milik sendiri atau boleh dipakai.</p>
                 @error('hero') <p class="error w-full">{{ $message }}</p> @enderror

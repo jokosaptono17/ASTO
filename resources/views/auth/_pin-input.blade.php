@@ -6,7 +6,7 @@
     <div class="flex justify-center gap-2.5" @click="$el.previousElementSibling.focus()">
         <template x-for="i in length" :key="i">
             <span class="pin-cell" :data-filled="value.length >= i ? 1 : 0">
-                <span x-show="value.length >= i" class="h-3 w-3 rounded-full bg-neon shadow-[0_0_10px_var(--color-neon)]"></span>
+                <span x-show="value.length >= i" class="h-3 w-3 rounded-full bg-neon shadow-[0_0_10px_var(--c-neon)]"></span>
             </span>
         </template>
     </div>

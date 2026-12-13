@@ -6,7 +6,7 @@
         <div class="min-w-0 space-y-5 max-lg:contents">
             {{-- Identitas ujian --}}
             <section class="order-1 relative overflow-hidden rounded-[26px] border border-hivis/30 bg-bench">
-                <div class="absolute inset-0 bg-[radial-gradient(70%_80%_at_0%_0%,rgba(255,194,61,.16),transparent_65%)]"></div>
+                <div class="absolute inset-0 bg-[radial-gradient(70%_80%_at_0%_0%,color-mix(in_oklab,var(--c-hivis)_16%,transparent),transparent_65%)]"></div>
                 <x-contour class="pointer-events-none absolute -top-16 -right-24 h-64 w-[420px] opacity-25" />
                 <div class="relative p-5 lg:p-7">
                     <div class="flex items-start gap-4">
@@ -21,15 +21,15 @@
                         <p class="mt-4 text-[15px] leading-relaxed whitespace-pre-line text-fog">{{ $exam->description }}</p>
                     @endif
                     <dl class="mt-5 grid grid-cols-3 gap-2">
-                        <div class="rounded-2xl bg-white/[0.04] px-3 py-3"><dt class="text-xs text-mist">Jumlah soal</dt><dd class="mt-0.5 font-display text-2xl font-bold">{{ $count }}</dd></div>
-                        <div class="rounded-2xl bg-white/[0.04] px-3 py-3"><dt class="text-xs text-mist">Waktu</dt><dd class="mt-0.5 font-display text-2xl font-bold">{{ $exam->duration_minutes }}<span class="text-sm font-medium text-mist"> mnt</span></dd></div>
-                        <div class="rounded-2xl bg-white/[0.04] px-3 py-3"><dt class="text-xs text-mist">Kesempatan</dt><dd class="mt-0.5 font-display text-2xl font-bold">{{ $exam->max_attempts }}<span class="text-sm font-medium text-mist">×</span></dd></div>
+                        <div class="rounded-2xl bg-fg/[0.04] px-3 py-3"><dt class="text-xs text-mist">Jumlah soal</dt><dd class="mt-0.5 font-display text-2xl font-bold">{{ $count }}</dd></div>
+                        <div class="rounded-2xl bg-fg/[0.04] px-3 py-3"><dt class="text-xs text-mist">Waktu</dt><dd class="mt-0.5 font-display text-2xl font-bold">{{ $exam->duration_minutes }}<span class="text-sm font-medium text-mist"> mnt</span></dd></div>
+                        <div class="rounded-2xl bg-fg/[0.04] px-3 py-3"><dt class="text-xs text-mist">Kesempatan</dt><dd class="mt-0.5 font-display text-2xl font-bold">{{ $exam->max_attempts }}<span class="text-sm font-medium text-mist">×</span></dd></div>
                     </dl>
                 </div>
             </section>
 
             {{-- Tata tertib --}}
-            <section class="order-3 rounded-[22px] border border-white/[0.07] bg-bench p-5">
+            <section class="order-3 rounded-[22px] border border-fg/[0.07] bg-bench p-5">
                 <h3 class="section-title">Sebelum mulai</h3>
                 <ul class="mt-3 space-y-3 text-[14.5px] leading-relaxed text-fog">
                     <li class="flex gap-3"><i class="ri-save-3-line mt-0.5 text-lg text-neon"></i><span>Setiap jawaban <b class="text-ink">tersimpan otomatis</b>. Bila HP mati atau sinyal hilang, buka lagi portal dan lanjutkan dari soal terakhir.</span></li>
@@ -48,9 +48,9 @@
 
         {{-- Masuk --}}
         <aside class="order-2 lg:sticky lg:top-24">
-            <div class="rounded-[26px] border border-white/[0.08] bg-bench p-5 lg:p-6">
-                <div class="flex items-center gap-3 rounded-2xl bg-white/[0.04] p-3">
-                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-neon font-display font-bold text-[#04170d]">{{ auth()->user()->initials() }}</span>
+            <div class="rounded-[26px] border border-fg/[0.08] bg-bench p-5 lg:p-6">
+                <div class="flex items-center gap-3 rounded-2xl bg-fg/[0.04] p-3">
+                    <span class="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-neon font-display font-bold text-on-neon">{{ auth()->user()->initials() }}</span>
                     <span class="min-w-0 leading-tight">
                         <span class="block truncate font-semibold">{{ auth()->user()->displayName() }}</span>
                         <span class="block truncate text-sm text-mist"><span class="font-display">{{ auth()->user()->nrp }}</span> · {{ auth()->user()->department }}</span>
@@ -61,12 +61,12 @@
                 @if ($active)
                     <div class="mt-5 text-center" x-data="countdown({{ $active->deadline_at->timestamp }})">
                         <p class="text-sm text-mist">Sisa waktu Anda</p>
-                        <p class="font-display text-[2.6rem] leading-none font-bold text-sky-300" x-text="clock"></p>
+                        <p class="font-display text-[2.6rem] leading-none font-bold text-info" x-text="clock"></p>
                         <p class="mt-2 text-sm text-fog">{{ $active->answered }} dari {{ $active->total }} soal sudah dijawab</p>
                     </div>
                     <a href="{{ route('exams.room', $active) }}" class="btn-neon mt-5 w-full !min-h-14 text-base"><i class="ri-play-circle-line text-xl"></i> Lanjutkan ujian</a>
                 @elseif ($blocked)
-                    <div class="mt-5 flex gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm leading-relaxed text-fog">
+                    <div class="mt-5 flex gap-3 rounded-2xl border border-fg/10 bg-fg/[0.03] p-4 text-sm leading-relaxed text-fog">
                         <i class="{{ $exam->state() === 'scheduled' ? 'ri-calendar-schedule-line text-hivis' : 'ri-information-line text-mist' }} text-2xl"></i>
                         <p>{{ $blocked }}</p>
                     </div>
@@ -90,13 +90,13 @@
             </div>
 
             @if ($tries->isNotEmpty())
-                <div class="mt-4 rounded-[22px] border border-white/[0.07] bg-bench p-4">
+                <div class="mt-4 rounded-[22px] border border-fg/[0.07] bg-bench p-4">
                     <p class="text-sm font-semibold text-fog">Percobaan Anda</p>
                     @foreach ($tries as $t)
-                        <a href="{{ route('exams.result', $t) }}" class="mt-2 flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5 text-sm hover:bg-white/[0.06]">
+                        <a href="{{ route('exams.result', $t) }}" class="mt-2 flex items-center gap-3 rounded-xl bg-fg/[0.03] px-3 py-2.5 text-sm hover:bg-fg/[0.06]">
                             <span class="font-display text-mist">#{{ $t->attempt_no }}</span>
                             <span class="grow text-fog">{{ $t->submitted_at?->locale('id')->translatedFormat('j M, H:i') }}</span>
-                            @if ($exam->showsScore() && $t->status === 'submitted') <span class="font-display text-lg font-bold {{ $t->passed() ? 'text-neon' : 'text-hivis' }}">{{ rtrim(rtrim(number_format($t->score, 2, ',', ''), '0'), ',') }}</span>
+                            @if ($exam->showsScore() && $t->status === 'submitted') <span class="font-display text-lg font-bold {{ $t->passed() ? 'text-ok' : 'text-hivis' }}">{{ rtrim(rtrim(number_format($t->score, 2, ',', ''), '0'), ',') }}</span>
                             @else <span class="{{ \App\Models\ExamAttempt::STATUSES[$t->status]['chip'] }} text-xs">{{ \App\Models\ExamAttempt::STATUSES[$t->status]['label'] }}</span> @endif
                         </a>
                     @endforeach

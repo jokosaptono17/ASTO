@@ -9,7 +9,7 @@
                 <div class="grid grid-cols-3 gap-2">
                     @foreach (\App\Models\Announcement::LEVELS as $key => $l)
                         <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-sm font-semibold transition"
-                               :class="level === '{{ $key }}' ? '{{ ['info' => 'border-neon/60 bg-neon/10 text-neon', 'penting' => 'border-hivis/60 bg-hivis/10 text-hivis', 'darurat' => 'border-alarm/60 bg-alarm/10 text-alarm'][$key] }}' : 'border-white/10 text-fog'">
+                               :class="level === '{{ $key }}' ? '{{ ['info' => 'border-neon/60 bg-neon/10 text-neon', 'penting' => 'border-hivis/60 bg-hivis/10 text-hivis', 'darurat' => 'border-alarm/60 bg-alarm/10 text-alarm'][$key] }}' : 'border-fg/10 text-fog'">
                             <input type="radio" name="level" value="{{ $key }}" x-model="level" class="sr-only"><i class="{{ $l['icon'] }} text-lg"></i>{{ $l['label'] }}
                         </label>
                     @endforeach
@@ -40,12 +40,12 @@
                 <label class="label" for="ends_at">Berakhir (opsional)</label>
                 <input id="ends_at" name="ends_at" type="datetime-local" value="{{ old('ends_at', $announcement->ends_at?->format('Y-m-d\TH:i')) }}" class="field">
             </div>
-            <label class="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-3.5 text-sm">
-                <input type="checkbox" name="is_pinned" value="1" @checked(old('is_pinned', $announcement->is_pinned)) class="h-5 w-5 accent-[var(--color-neon)]">
+            <label class="flex items-center gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-sm">
+                <input type="checkbox" name="is_pinned" value="1" @checked(old('is_pinned', $announcement->is_pinned)) class="h-5 w-5 accent-neon">
                 <span><span class="block font-semibold">Sematkan</span><span class="text-mist">Selalu di urutan teratas</span></span>
             </label>
-            <label class="flex items-center gap-3 rounded-2xl bg-white/[0.03] p-3.5 text-sm">
-                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $announcement->is_active)) class="h-5 w-5 accent-[var(--color-neon)]">
+            <label class="flex items-center gap-3 rounded-2xl bg-fg/[0.03] p-3.5 text-sm">
+                <input type="checkbox" name="is_active" value="1" @checked(old('is_active', $announcement->is_active)) class="h-5 w-5 accent-neon">
                 <span><span class="block font-semibold">Aktif</span><span class="text-mist">Matikan untuk menyembunyikan</span></span>
             </label>
         </section>
@@ -57,9 +57,9 @@
     </form>
 
     @if ($announcement->exists)
-        <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" class="mt-8 max-w-3xl border-t border-white/[0.06] pt-5" onsubmit="return confirm('Hapus pengumuman ini?')">
+        <form method="POST" action="{{ route('admin.announcements.destroy', $announcement) }}" class="mt-8 max-w-3xl border-t border-fg/[0.06] pt-5" onsubmit="return confirm('Hapus pengumuman ini?')">
             @csrf @method('DELETE')
-            <button class="inline-flex items-center gap-2 text-sm font-semibold text-red-300"><i class="ri-delete-bin-line text-lg"></i> Hapus pengumuman</button>
+            <button class="inline-flex items-center gap-2 text-sm font-semibold text-alarm-soft"><i class="ri-delete-bin-line text-lg"></i> Hapus pengumuman</button>
         </form>
     @endif
 </x-layouts.admin>

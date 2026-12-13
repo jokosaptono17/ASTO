@@ -4,8 +4,12 @@
 
         <div class="lg:hidden">
         {{-- Header: kontur pit + identitas --}}
-        <header class="pit-header relative overflow-hidden rounded-b-[34px] px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-24">
-            <x-contour class="absolute inset-0 h-full w-full opacity-60" />
+        <header class="pit-header is-dark relative rounded-b-[34px] px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-24">
+            {{-- Hiasan dipotong di lapisannya sendiri agar menu tema tidak ikut terpotong --}}
+            <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-b-[34px]" aria-hidden="true">
+                <div class="grid-texture absolute inset-0 opacity-70"></div>
+                <x-contour class="absolute inset-0 h-full w-full opacity-60" />
+            </div>
             <div class="relative flex items-center gap-3 pt-2">
                 <img src="/images/plant-asto.png" alt="Plant ASTO" class="h-11 w-auto drop-shadow-[0_6px_14px_rgba(0,0,0,.55)]">
                 <div class="min-w-0 grow leading-tight">
@@ -15,19 +19,20 @@
                 <a href="{{ route('attendance.scan') }}" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-neon/15 text-neon ring-1 ring-neon/40" aria-label="Scan absen">
                     <i class="ri-qr-scan-2-line text-[22px]"></i>
                 </a>
-                <a href="{{ route('info.index') }}" class="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/[0.07] ring-1 ring-white/10" aria-label="Info dan pengumuman">
+                <x-theme-menu class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-fg/[0.07] ring-1 ring-fg/10" />
+                <a href="{{ route('info.index') }}" class="relative grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-fg/[0.07] ring-1 ring-fg/10" aria-label="Info dan pengumuman">
                     <i class="ri-notification-3-line text-[22px]"></i>
                     @if ($unread) <span class="badge-count !top-1.5 !right-1.5">{{ $unread > 9 ? '9+' : $unread }}</span> @endif
                 </a>
-                <a href="{{ \App\Models\Setting::whatsappLink() }}" target="_blank" rel="noopener" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-white/[0.07] ring-1 ring-white/10" aria-label="Bantuan admin">
+                <a href="{{ \App\Models\Setting::whatsappLink() }}" target="_blank" rel="noopener" class="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-fg/[0.07] ring-1 ring-fg/10" aria-label="Bantuan admin">
                     <i class="ri-customer-service-2-line text-[22px]"></i>
                 </a>
             </div>
 
             {{-- Strip identitas: sapaan | departemen | NRP --}}
-            <div class="relative mt-5 flex items-center divide-x divide-white/15 text-sm">
+            <div class="relative mt-5 flex items-center divide-x divide-fg/15 text-sm">
                 <div class="flex max-w-[48%] shrink-0 items-center gap-2 pr-3">
-                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-neon font-display text-xs font-bold text-[#04170d]">{{ $user->initials() }}</span>
+                    <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-neon font-display text-xs font-bold text-on-neon">{{ $user->initials() }}</span>
                     <span class="truncate font-semibold">Halo, {{ $user->firstName() }}</span>
                 </div>
                 <div class="flex min-w-0 flex-1 items-center gap-1.5 px-3 text-fog">
@@ -50,7 +55,7 @@
                 @endforeach
             </div>
             @if ($shortcuts->isNotEmpty() || $moreCount)
-                <div class="mt-5 grid grid-cols-5 gap-y-3 border-t border-white/[0.06] pt-4">
+                <div class="mt-5 grid grid-cols-5 gap-y-3 border-t border-fg/[0.06] pt-4">
                     @foreach ($shortcuts as $i => $app)
                         <a href="{{ route('apps.go', $app) }}" @if ($app->new_tab) target="_blank" rel="noopener" @endif class="rise group flex flex-col items-center gap-1.5 text-center" style="--i: {{ $i + 5 }}">
                             <x-app-icon :app="$app" variant="chip" />
@@ -58,7 +63,7 @@
                         </a>
                     @endforeach
                     <a href="{{ route('apps.index') }}" class="rise flex flex-col items-center gap-1.5 text-center" style="--i: 9">
-                        <span class="grid h-[46px] w-[46px] place-items-center rounded-2xl border border-white/10 bg-white/[0.05] text-mist"><i class="ri-arrow-right-s-line text-2xl"></i></span>
+                        <span class="grid h-[46px] w-[46px] place-items-center rounded-2xl border border-fg/10 bg-fg/[0.05] text-mist"><i class="ri-arrow-right-s-line text-2xl"></i></span>
                         <span class="text-[11.5px] leading-tight text-fog">{{ $moreCount ? '+'.$moreCount.' lainnya' : 'Semua' }}</span>
                     </a>
                 </div>
@@ -67,7 +72,7 @@
 
         {{-- Pencarian --}}
         <div class="px-4 pt-4">
-            <button type="button" @click="show()" class="flex h-14 w-full items-center gap-3 rounded-full border border-white/10 bg-white/[0.04] px-5 text-left text-mist transition hover:border-neon/40">
+            <button type="button" @click="show()" class="flex h-14 w-full items-center gap-3 rounded-full border border-fg/10 bg-fg/[0.04] px-5 text-left text-mist transition hover:border-neon/40">
                 <i class="ri-search-line text-xl"></i>
                 <span class="grow">Cari aplikasi atau dokumen</span>
                 <i class="ri-sparkling-2-line text-xl text-neon" aria-hidden="true"></i>
@@ -108,7 +113,7 @@
                 <div class="scroller mt-3 pb-1">
                     @foreach ($recent as $app)
                         <a href="{{ route('apps.go', $app) }}" @if ($app->new_tab) target="_blank" rel="noopener" @endif
-                           class="flex w-[220px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-white/[0.07] bg-bench p-3 transition hover:border-white/15">
+                           class="flex w-[220px] shrink-0 snap-start items-center gap-3 rounded-2xl border border-fg/[0.07] bg-bench p-3 transition hover:border-fg/15">
                             <x-app-icon :app="$app" variant="chip" :size="44" />
                             <span class="min-w-0">
                                 <span class="block truncate text-[15px] font-semibold">{{ $app->name }}</span>
@@ -134,7 +139,7 @@
                 @if ($banners->count() > 1)
                     <div class="mt-3 flex justify-center gap-1.5">
                         @foreach ($banners as $i => $b)
-                            <button type="button" @click="go({{ $i }})" :class="active === {{ $i }} ? 'w-6 bg-neon' : 'w-1.5 bg-white/25'" class="h-1.5 rounded-full transition-all" aria-label="Banner {{ $i + 1 }}"></button>
+                            <button type="button" @click="go({{ $i }})" :class="active === {{ $i }} ? 'w-6 bg-neon' : 'w-1.5 bg-fg/25'" class="h-1.5 rounded-full transition-all" aria-label="Banner {{ $i + 1 }}"></button>
                         @endforeach
                     </div>
                 @endif
@@ -146,8 +151,8 @@
             <div class="flex items-end justify-between gap-2 px-4 lg:px-0">
                 <h2 class="section-title grow">{{ $campaignTitle }}</h2>
                 @if ($cards->count() > 4)
-                    <button type="button" @click="scroll(-1)" class="icon-btn hidden h-9 w-9 border border-white/10 lg:grid" aria-label="Sebelumnya"><i class="ri-arrow-left-s-line text-xl"></i></button>
-                    <button type="button" @click="scroll(1)" class="icon-btn hidden h-9 w-9 border border-white/10 lg:grid" aria-label="Berikutnya"><i class="ri-arrow-right-s-line text-xl"></i></button>
+                    <button type="button" @click="scroll(-1)" class="icon-btn hidden h-9 w-9 border border-fg/10 lg:grid" aria-label="Sebelumnya"><i class="ri-arrow-left-s-line text-xl"></i></button>
+                    <button type="button" @click="scroll(1)" class="icon-btn hidden h-9 w-9 border border-fg/10 lg:grid" aria-label="Berikutnya"><i class="ri-arrow-right-s-line text-xl"></i></button>
                 @endif
                 @if ($cards->isNotEmpty()) <a href="{{ route('info.index') }}#kampanye" class="section-link">Semua <i class="ri-arrow-right-s-line"></i></a> @endif
             </div>
@@ -161,7 +166,7 @@
                     @endforeach
                 </div>
             @else
-                <div class="mx-4 mt-3 flex items-center gap-4 rounded-[22px] border border-dashed border-white/10 p-5 lg:mx-0">
+                <div class="mx-4 mt-3 flex items-center gap-4 rounded-[22px] border border-dashed border-fg/10 p-5 lg:mx-0">
                     <x-mentari :size="64" class="m-still shrink-0" />
                     <p class="text-sm leading-relaxed text-mist">Belum ada kampanye yang tayang. Kampanye safety, training, dan improvement akan muncul di sini.</p>
                 </div>
@@ -221,7 +226,7 @@
                     <ul class="grow space-y-1 overflow-y-auto px-3 pb-6">
                         <template x-for="app in results" :key="app.id">
                             <li>
-                                <a :href="app.href" :target="app.new_tab ? '_blank' : null" rel="noopener" class="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-white/[0.05]">
+                                <a :href="app.href" :target="app.new_tab ? '_blank' : null" rel="noopener" class="flex items-center gap-3 rounded-2xl p-2.5 hover:bg-fg/[0.05]">
                                     <span class="app-chip h-12 w-12 shrink-0" :style="`--app: ${app.color}`">
                                         <template x-if="app.icon"><i :class="app.icon" class="text-2xl"></i></template>
                                         <template x-if="app.image"><img :src="app.image" alt="" class="h-7 w-7 object-contain"></template>

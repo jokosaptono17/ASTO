@@ -5,7 +5,7 @@
  *   bila sinyal hilang tampilkan halaman /offline.
  * Naikkan VERSION setiap mengubah file ini.
  */
-const VERSION = 'astoone-v1';
+const VERSION = 'astoone-v2';
 const STATIC = `${VERSION}-static`;
 const PRECACHE = ['/offline', '/manifest.webmanifest', '/icons/icon-192.png', '/images/plant-asto.png'];
 

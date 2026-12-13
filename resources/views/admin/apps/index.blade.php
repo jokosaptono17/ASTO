@@ -8,7 +8,7 @@
             @foreach (\App\Models\AppLink::PLACEMENTS as $placement => $label)
                 @php $list = $apps->where('placement', $placement)->values(); $limit = ['featured' => 5, 'grid' => 4][$placement] ?? null; @endphp
                 <section class="a-card overflow-hidden">
-                    <header class="flex flex-wrap items-center gap-2 border-b border-white/[0.06] px-4 py-3">
+                    <header class="flex flex-wrap items-center gap-2 border-b border-fg/[0.06] px-4 py-3">
                         <h2 class="grow font-display font-semibold">{{ $label }}</h2>
                         @if ($limit)
                             <span class="text-xs {{ $list->where('is_active', true)->count() > $limit ? 'text-hivis' : 'text-mist' }}">
@@ -17,7 +17,7 @@
                         @endif
                     </header>
                     @forelse ($list as $i => $app)
-                        <div class="flex items-center gap-3 border-b border-white/[0.04] px-4 py-3 last:border-0 {{ $app->is_active ? '' : 'opacity-50' }}">
+                        <div class="flex items-center gap-3 border-b border-fg/[0.04] px-4 py-3 last:border-0 {{ $app->is_active ? '' : 'opacity-50' }}">
                             <div class="flex flex-col">
                                 <form method="POST" action="{{ route('admin.apps.move', $app) }}">@csrf<input type="hidden" name="direction" value="up">
                                     <button class="icon-btn h-6 w-7" @disabled($i === 0) aria-label="Naikkan"><i class="ri-arrow-up-s-line text-lg"></i></button></form>
@@ -55,13 +55,13 @@
             <ul class="mt-4 space-y-1.5">
                 @foreach ($categories as $cat)
                     <li>
-                        <div x-show="edit !== {{ $cat->id }}" class="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-white/[0.03]">
+                        <div x-show="edit !== {{ $cat->id }}" class="flex items-center gap-2 rounded-xl px-2 py-1.5 hover:bg-fg/[0.03]">
                             <i class="{{ $cat->icon }} text-lg text-neon"></i>
                             <span class="grow text-sm">{{ $cat->name }}</span>
                             <span class="text-xs text-mist">{{ $apps->where('category_id', $cat->id)->count() }}</span>
                             <button type="button" @click="edit = {{ $cat->id }}" class="icon-btn h-8 w-8" aria-label="Ubah kategori"><i class="ri-pencil-line"></i></button>
                         </div>
-                        <form x-show="edit === {{ $cat->id }}" x-cloak method="POST" action="{{ route('admin.categories.update', $cat) }}" class="space-y-2 rounded-xl bg-white/[0.03] p-2.5">
+                        <form x-show="edit === {{ $cat->id }}" x-cloak method="POST" action="{{ route('admin.categories.update', $cat) }}" class="space-y-2 rounded-xl bg-fg/[0.03] p-2.5">
                             @csrf @method('PUT')
                             <input name="name" value="{{ $cat->name }}" class="field !py-2 text-sm" required>
                             <div class="flex gap-2">
@@ -71,14 +71,14 @@
                             <div class="flex gap-2">
                                 <button class="btn-neon !min-h-9 grow text-sm">Simpan</button>
                                 <button type="button" @click="edit = null" class="btn-ghost !min-h-9 text-sm">Batal</button>
-                                <button form="del-cat-{{ $cat->id }}" class="icon-btn h-9 w-9 text-red-300" aria-label="Hapus kategori"><i class="ri-delete-bin-line"></i></button>
+                                <button form="del-cat-{{ $cat->id }}" class="icon-btn h-9 w-9 text-alarm-soft" aria-label="Hapus kategori"><i class="ri-delete-bin-line"></i></button>
                             </div>
                         </form>
                         <form id="del-cat-{{ $cat->id }}" method="POST" action="{{ route('admin.categories.destroy', $cat) }}" onsubmit="return confirm('Hapus kategori {{ $cat->name }}?')">@csrf @method('DELETE')</form>
                     </li>
                 @endforeach
             </ul>
-            <form method="POST" action="{{ route('admin.categories.store') }}" class="mt-4 space-y-2 border-t border-white/[0.06] pt-4">
+            <form method="POST" action="{{ route('admin.categories.store') }}" class="mt-4 space-y-2 border-t border-fg/[0.06] pt-4">
                 @csrf
                 <input name="name" placeholder="Nama kategori baru" class="field !py-2 text-sm" required>
                 <div class="flex gap-2">

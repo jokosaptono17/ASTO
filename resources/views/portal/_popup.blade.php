@@ -19,7 +19,7 @@
 
         <div x-show="open" x-transition:enter="transition duration-500 ease-[cubic-bezier(.2,1.3,.4,1)]" x-transition:enter-start="opacity-0 scale-75 translate-y-6" x-transition:enter-end="opacity-100 scale-100 translate-y-0"
              x-transition:leave="transition duration-200 ease-in" x-transition:leave-end="opacity-0 scale-90"
-             class="relative w-[min(86vw,380px,calc(56svh*.75))] overflow-hidden rounded-[28px] border {{ $popup->popup_ack ? 'border-hivis/50 shadow-[0_0_70px_-12px_rgba(255,194,61,.55)]' : 'border-neon/30 shadow-[0_0_70px_-14px_rgba(61,255,142,.5)]' }} bg-bench lg:w-[min(420px,calc(60svh*.75))]">
+             class="relative w-[min(86vw,380px,calc(56svh*.75))] overflow-hidden rounded-[28px] border {{ $popup->popup_ack ? 'border-hivis/50 shadow-[0_0_70px_-12px_color-mix(in_oklab,var(--c-hivis)_55%,transparent)]' : 'border-neon/30 shadow-[0_0_70px_-14px_color-mix(in_oklab,var(--c-neon)_50%,transparent)]' }} bg-bench lg:w-[min(420px,calc(60svh*.75))]">
             {{-- Gambar --}}
             <div class="relative aspect-[3/4] bg-ridge">
                 @if ($popup->link_url)
@@ -37,7 +37,7 @@
                 {{-- Tombol tutup dengan hitung mundur --}}
                 <button type="button" x-show="!cfg.ack" @click="tryClose()" :disabled="left > 0" :aria-label="left > 0 ? `Bisa ditutup dalam ${left} detik` : 'Tutup'"
                         class="absolute top-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white backdrop-blur-md transition disabled:cursor-wait">
-                    <svg x-show="left > 0" viewBox="0 0 40 40" class="absolute inset-0 h-10 w-10 -rotate-90"><circle cx="20" cy="20" r="17" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="#3dff8e" stroke-width="3" stroke-linecap="round" stroke-dasharray="106.8" :stroke-dashoffset="106.8 * (left / Math.max(1, cfg.seconds))" class="transition-[stroke-dashoffset] duration-1000 ease-linear"/></svg>
+                    <svg x-show="left > 0" viewBox="0 0 40 40" class="absolute inset-0 h-10 w-10 -rotate-90"><circle cx="20" cy="20" r="17" fill="none" class="stroke-white/20" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" class="stroke-neon" stroke-width="3" stroke-linecap="round" stroke-dasharray="106.8" :stroke-dashoffset="106.8 * (left / Math.max(1, cfg.seconds))" class="transition-[stroke-dashoffset] duration-1000 ease-linear"/></svg>
                     <span x-show="left > 0" class="font-display text-sm font-bold" x-text="left"></span>
                     <i x-show="left <= 0" class="ri-close-line text-2xl"></i>
                 </button>

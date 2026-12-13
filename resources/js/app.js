@@ -40,6 +40,163 @@ window.addEventListener('beforeinstallprompt', (event) => {
 });
 window.addEventListener('appinstalled', () => { Alpine.store('install').installed = true; });
 
+/* ---------- Tema tampilan: Otomatis (ikut HP) · Terang · Gelap · Malam ---------- */
+// Nilai awal sudah dipasang skrip di partials/head (sebelum CSS) — store ini hanya mengubah & menyimpan.
+const THEME_KEY = 'astoone.theme';
+const THEME_BAR = { light: '#eef2f8', dark: '#070b14', night: '#000000' };
+const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
+const readTheme = () => { try { return localStorage.getItem(THEME_KEY) || 'system'; } catch { return 'system'; } };
+
+Alpine.store('theme', {
+    modes: [
+        { id: 'system', label: 'Otomatis', icon: 'ri-contrast-2-line', hint: 'Ikuti pengaturan HP' },
+        { id: 'light', label: 'Terang', icon: 'ri-sun-line', hint: 'Jelas di siang hari & ruangan terang' },
+        { id: 'dark', label: 'Gelap', icon: 'ri-moon-clear-line', hint: 'Nyaman di mata, hemat baterai' },
+        { id: 'night', label: 'Malam', icon: 'ri-moon-foggy-line', hint: 'Hitam pekat & hangat untuk shift malam' },
+    ],
+    mode: readTheme(),
+    resolved: document.documentElement.dataset.theme || 'dark',
+    locked: document.documentElement.dataset.themeMode === 'lock',
+    get current() { return this.modes.find((m) => m.id === this.mode) || this.modes[0]; },
+    get icon() { return this.mode === 'system' ? 'ri-contrast-2-line' : this.current.icon; },
+    set(mode, announce = true) {
+        if (!this.modes.some((m) => m.id === mode)) return;
+        this.mode = mode;
+        try { localStorage.setItem(THEME_KEY, mode); } catch { /* mode privat: tetap berlaku di halaman ini */ }
+        this.apply(true);
+        if (announce) Alpine.store('toast').show(`Tema ${this.current.label}${mode === 'system' ? ` (sekarang ${this.resolved === 'light' ? 'terang' : 'gelap'})` : ''}`, 1800);
+    },
+    cycle() {
+        const order = ['light', 'dark', 'night', 'system'];
+        this.set(order[(order.indexOf(this.mode) + 1) % order.length]);
+    },
+    apply(animate = false) {
+        if (this.locked) return;
+        const root = document.documentElement;
+        const theme = this.mode === 'system' ? (prefersLight.matches ? 'light' : 'dark') : this.mode;
+        if (animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            root.classList.add('theme-anim');
+            clearTimeout(this._t);
+            this._t = setTimeout(() => root.classList.remove('theme-anim'), 450);
+        }
+        root.dataset.theme = theme;
+        root.dataset.themeMode = this.mode;
+        this.resolved = theme;
+        document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BAR[theme]);
+        window.dispatchEvent(new CustomEvent('theme-changed', { detail: { theme, mode: this.mode } }));
+    },
+});
+prefersLight.addEventListener('change', () => { if (Alpine.store('theme').mode === 'system') Alpine.store('theme').apply(true); });
+// Tab lain mengganti tema → ikut berganti
+window.addEventListener('storage', (e) => {
+    if (e.key !== THEME_KEY) return;
+    Alpine.store('theme').mode = e.newValue || 'system';
+    Alpine.store('theme').apply(true);
+});
+/** Warna token tema saat ini (untuk peta Leaflet, kanvas, dll.). */
+export const themeColor = (name, el = document.documentElement) => getComputedStyle(el).getPropertyValue(`--c-${name}`).trim();
+window.themeColor = themeColor;
+
+/* ---------- Saringan langsung: hasil berganti tanpa tombol "Terapkan" / Enter ----------
+ * <div x-data="liveFilter({ defaults: { from: '…' } })"> berisi <form x-ref="form"> dan satu atau lebih
+ * wilayah hasil ber-id dengan atribut data-live. Ketik = jeda 350 ms, pilihan/tanggal/centang = langsung.
+ * Halaman diambil utuh lalu wilayah data-live ditukar, URL ikut diperbarui (bisa dibagikan & di-refresh).
+ * Tautan dengan data-live-href (mis. Ekspor Excel) otomatis membawa saringan yang sama. */
+Alpine.data('liveFilter', (cfg = {}) => ({
+    busy: false,
+    more: false, // HP: tampilkan saringan tambahan
+    values: {},
+    timer: null,
+    ctrl: null,
+    init() {
+        const form = this.$refs.form;
+        if (!form) return;
+        this.read();
+        form.addEventListener('submit', (e) => { e.preventDefault(); this.run(0); });
+        form.addEventListener('input', (e) => { this.read(); if (this.isText(e.target)) this.run(cfg.debounce ?? 350); });
+        form.addEventListener('change', (e) => { this.read(); if (!this.isText(e.target)) this.run(0); });
+        // Paginasi di dalam hasil dimuat di tempat
+        this.$el.addEventListener('click', (e) => {
+            const a = e.target.closest('a[data-live-page]');
+            if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+            e.preventDefault();
+            this.load(a.href, a.closest('[data-live]'));
+        });
+    },
+    isText(el) { return el.matches('input[type=search], input[type=text], input:not([type])'); },
+    read() {
+        const v = {};
+        for (const [k, val] of new FormData(this.$refs.form)) v[k] = val;
+        this.values = v;
+    },
+    get count() {
+        // Jumlah saringan aktif di luar rentang tanggal (untuk lencana di HP)
+        return Object.entries(this.values).filter(([k, v]) => v && !['from', 'to'].includes(k)).length;
+    },
+    params() {
+        const p = new URLSearchParams();
+        for (const [k, v] of new FormData(this.$refs.form)) if (v !== '') p.append(k, v);
+        return p;
+    },
+    url(p = this.params()) { return (cfg.url || location.pathname) + (p.toString() ? `?${p}` : ''); },
+    field(name) { return this.$refs.form.elements.namedItem(name); },
+    set(values) {
+        for (const [name, value] of Object.entries(values)) {
+            const el = this.field(name);
+            if (!el) continue;
+            if (el.type === 'checkbox') el.checked = !!value; else el.value = value ?? '';
+        }
+        this.read();
+        this.run(0);
+    },
+    clear(name) {
+        this.set({ [name]: cfg.defaults?.[name] ?? '' });
+    },
+    reset() {
+        for (const el of this.$refs.form.elements) {
+            if (!el.name) continue;
+            if (el.type === 'checkbox') el.checked = false;
+            else if (el.tagName !== 'BUTTON') el.value = cfg.defaults?.[el.name] ?? '';
+        }
+        this.read();
+        this.run(0);
+    },
+    run(delay = 0) {
+        clearTimeout(this.timer);
+        this.timer = setTimeout(() => this.load(this.url()), delay);
+    },
+    async load(target, scrollTo = null) {
+        this.ctrl?.abort();
+        const ctrl = new AbortController();
+        this.ctrl = ctrl;
+        this.busy = true;
+        try {
+            const res = await fetch(target, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: ctrl.signal });
+            // Sesi habis → halaman masuk: pindah biasa
+            if (res.redirected && new URL(res.url).pathname !== new URL(target, location.href).pathname) { location.href = res.url; return; }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+            document.querySelectorAll('[data-live]').forEach((el) => {
+                const fresh = el.id && doc.getElementById(el.id);
+                if (fresh) el.outerHTML = fresh.outerHTML;
+            });
+            const query = new URL(target, location.href).searchParams;
+            history.replaceState(history.state, '', target);
+            document.querySelectorAll('[data-live-href]').forEach((a) => {
+                const p = new URLSearchParams(query);
+                p.delete('page');
+                a.href = a.dataset.liveHref + (p.toString() ? `?${p}` : '');
+            });
+            if (scrollTo?.id) document.getElementById(scrollTo.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            this.$dispatch('live-updated', { url: target });
+        } catch (e) {
+            if (e.name !== 'AbortError') Alpine.store('toast').show('Gagal memuat hasil. Periksa koneksi lalu coba lagi.');
+        } finally {
+            if (this.ctrl === ctrl) this.busy = false;
+        }
+    },
+}));
+
 /* ---------- Toast ---------- */
 Alpine.store('toast', {
     text: '',
@@ -298,12 +455,20 @@ Alpine.data('adminPalette', (entries = [], searches = []) => ({
     show() { this.open = true; this.q = ''; this.cursor = 0; this.$nextTick(() => this.$refs.q?.focus()); },
     get items() {
         const q = normalize(this.q).trim();
-        const list = q ? entries.filter((e) => normalize(`${e.label} ${e.group}`).includes(q)) : entries;
+        // Ganti tema langsung dari palet (ketik "tema", "gelap", "terang", "malam")
+        const themes = Alpine.store('theme').modes.map((m) => ({ label: `Tema ${m.label}`, group: 'Tampilan', icon: m.icon, href: `#tema-${m.id}`, theme: m.id, keys: `tema tampilan mode ${m.hint} dark light night` }));
+        const all = [...entries, ...themes];
+        const list = q ? all.filter((e) => normalize(`${e.label} ${e.group} ${e.keys || ''}`).includes(q)) : entries;
         const extra = q ? searches.map((s) => ({ ...s, group: 'Cari', href: `${s.href}?q=${encodeURIComponent(this.q.trim())}`, html: `${s.label} <b class="text-ink">“${this.q.trim().replace(/[<>&"]/g, '')}”</b>` })) : [];
         return [...list, ...extra];
     },
     move(d) { const n = this.items.length; if (n) this.cursor = (this.cursor + d + n) % n; },
-    go() { const it = this.items[this.cursor]; if (it) window.location = it.href; },
+    go() {
+        const it = this.items[this.cursor];
+        if (!it) return;
+        if (it.theme) { Alpine.store('theme').set(it.theme); this.open = false; return; }
+        window.location = it.href;
+    },
 }));
 
 Alpine.start();

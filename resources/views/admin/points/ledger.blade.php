@@ -1,19 +1,24 @@
 <x-layouts.admin title="Riwayat poin" subtitle="Buku besar semua poin masuk & keluar — tidak bisa diubah">
     <x-slot:actions>
         <a href="{{ route('admin.points.rules') }}" class="btn-ghost !min-h-11 text-sm"><i class="ri-settings-3-line text-lg"></i> Aturan poin</a>
-        <a href="{{ route('admin.points.ledger.export', request()->query()) }}" class="btn-ghost !min-h-11 text-sm"><i class="ri-file-excel-2-line text-lg text-neon"></i> Ekspor Excel</a>
+        <a href="{{ route('admin.points.ledger.export', request()->query()) }}" data-live-href="{{ route('admin.points.ledger.export') }}" class="btn-ghost !min-h-11 text-sm"><i class="ri-file-excel-2-line text-lg text-neon"></i> Ekspor Excel</a>
     </x-slot:actions>
     @include('admin.points._tabs')
 
     <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px]">
-        <div class="min-w-0">
-            <form class="a-card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr_auto]">
-                <input name="q" value="{{ $filters['q'] ?? '' }}" placeholder="NRP, nama, atau keterangan" class="field !py-2">
+        <div class="min-w-0" x-data="liveFilter()">
+            <form x-ref="form" class="a-card relative mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]" role="search" aria-label="Saring riwayat poin">
+                <div class="live-bar" x-show="busy" x-cloak aria-hidden="true"></div>
+                <div class="relative">
+                    <i class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-lg" :class="busy ? 'ri-loader-4-line animate-spin text-neon' : 'ri-search-line text-mist'"></i>
+                    <input type="search" name="q" value="{{ $filters['q'] ?? '' }}" placeholder="NRP, nama, atau keterangan" autocomplete="off" aria-label="Cari" class="field !py-2 pl-10">
+                </div>
                 <select name="kind" class="field !py-2"><option value="">Semua jenis</option>@foreach (\App\Models\PointTransaction::KINDS as $k => $v)<option value="{{ $k }}" @selected(($filters['kind'] ?? '') === $k)>{{ $v['label'] }}</option>@endforeach</select>
                 <input type="date" name="from" value="{{ $filters['from'] ?? '' }}" class="field !py-2" aria-label="Dari tanggal">
                 <input type="date" name="to" value="{{ $filters['to'] ?? '' }}" class="field !py-2" aria-label="Sampai tanggal">
-                <button class="btn-neon !min-h-10 text-sm"><i class="ri-filter-3-line"></i> Terapkan</button>
+                <noscript><button class="btn-neon !min-h-10 text-sm"><i class="ri-filter-3-line"></i> Terapkan</button></noscript>
             </form>
+            <div id="ledger-hasil" data-live :class="busy && 'live-busy'" aria-live="polite">
             <div class="mb-3 flex gap-4 text-sm"><span class="text-mist">Total sesuai filter:</span><span class="font-display font-bold text-neon">+{{ number_format($sum['in'], 0, ',', '.') }}</span><span class="font-display font-bold text-fog">−{{ number_format($sum['out'], 0, ',', '.') }}</span></div>
             <div class="a-card overflow-x-auto">
                 <table class="w-full min-w-[720px]">
@@ -34,6 +39,7 @@
                 </table>
             </div>
             <div class="mt-4">{{ $transactions->links('admin.pagination') }}</div>
+            </div>
         </div>
 
         @can('admin')

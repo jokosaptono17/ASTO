@@ -6,8 +6,8 @@
 
     @if ($summary = session('summary'))
         <section class="a-card mb-5 overflow-hidden">
-            <div class="flex flex-wrap items-center gap-4 border-b border-white/[0.06] p-5">
-                <span class="grid h-12 w-12 place-items-center rounded-2xl {{ $summary['created'] ? 'bg-neon/15 text-neon' : 'bg-hivis/15 text-hivis' }}"><i class="{{ $summary['created'] ? 'ri-check-double-line' : 'ri-information-line' }} text-2xl"></i></span>
+            <div class="flex flex-wrap items-center gap-4 border-b border-fg/[0.06] p-5">
+                <span class="grid h-12 w-12 place-items-center rounded-2xl {{ $summary['created'] ? 'bg-ok/15 text-ok' : 'bg-hivis/15 text-hivis' }}"><i class="{{ $summary['created'] ? 'ri-check-double-line' : 'ri-information-line' }} text-2xl"></i></span>
                 <div class="grow leading-tight"><p class="font-display text-lg font-semibold">{{ number_format($summary['created'], 0, ',', '.') }} soal baru diimpor</p><p class="text-sm text-mist">dari {{ $summary['file'] }}</p></div>
                 <div class="flex gap-6 text-center">
                     <div><p class="font-display text-2xl font-bold">{{ count($summary['sets']) }}</p><p class="text-xs text-mist">paket</p></div>
@@ -20,7 +20,7 @@
                     <div>
                         <p class="text-sm font-semibold text-fog">Masuk ke paket</p>
                         <ul class="mt-2 flex flex-wrap gap-1.5">
-                            @foreach ($summary['sets'] as $name => $n) <li class="rounded-full bg-white/[0.06] px-3 py-1 text-sm">{{ $name }} <b class="font-display text-neon">{{ $n }}</b></li> @endforeach
+                            @foreach ($summary['sets'] as $name => $n) <li class="rounded-full bg-fg/[0.06] px-3 py-1 text-sm">{{ $name }} <b class="font-display text-neon">{{ $n }}</b></li> @endforeach
                         </ul>
                         <a href="{{ route('admin.exams.bank') }}" class="section-link mt-3">Buka bank soal <i class="ri-arrow-right-s-line"></i></a>
                     </div>
@@ -40,7 +40,7 @@
     <div class="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
         <form method="POST" action="{{ route('admin.exams.bank.import.store') }}" enctype="multipart/form-data" class="a-card space-y-5 p-5 lg:p-6" x-data="{ name: '' }">
             @csrf
-            <label class="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-white/15 px-6 py-12 text-center transition hover:border-neon/50 hover:bg-neon/[0.03]" :class="name && '!border-neon/60 bg-neon/[0.05]'">
+            <label class="flex cursor-pointer flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-fg/15 px-6 py-12 text-center transition hover:border-neon/50 hover:bg-neon/[0.03]" :class="name && '!border-neon/60 bg-neon/[0.05]'">
                 <i class="text-5xl" :class="name ? 'ri-file-excel-2-fill text-neon' : 'ri-upload-cloud-2-line text-mist'"></i>
                 <span class="font-semibold" x-text="name || 'Pilih file .xlsx atau .csv'"></span>
                 <span class="text-sm text-mist">Sheet bernama “Soal” dibaca otomatis; selain itu sheet pertama.</span>
