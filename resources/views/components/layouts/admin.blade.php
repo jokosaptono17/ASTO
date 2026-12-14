@@ -76,7 +76,7 @@
 @endphp
 <body class="min-h-svh bg-pit" x-data="{ menu: false }" @keydown.window.prevent.ctrl.k="$dispatch('palette-open')" @keydown.window.prevent.meta.k="$dispatch('palette-open')">
     {{-- Bilah atas (HP) --}}
-    <header class="sticky top-0 z-30 flex items-center gap-3 border-b border-fg/[0.06] bg-pit/90 px-4 py-3 backdrop-blur-xl lg:hidden">
+    <header class="rail-b sticky top-0 z-30 flex items-center gap-3 border-b border-fg/[0.06] bg-pit/90 px-4 py-3 backdrop-blur-xl backdrop-saturate-150 lg:hidden">
         <button type="button" @click="menu = true" class="icon-btn -ml-1" aria-label="Buka menu"><i class="ri-menu-2-line text-2xl"></i></button>
         <span class="grow font-display text-lg font-semibold">{{ $heading ?? $title }}</span>
         <x-theme-menu />
@@ -142,7 +142,7 @@
 
     <main class="lg:pl-[264px]">
         {{-- Bilah atas (desktop) --}}
-        <div class="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-fg/[0.06] bg-pit/80 px-8 backdrop-blur-xl lg:flex">
+        <div class="rail-b sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-fg/[0.06] bg-pit/80 px-8 backdrop-blur-xl backdrop-saturate-150 lg:flex">
             <nav class="flex min-w-0 items-center gap-1.5 text-sm text-mist" aria-label="Jejak navigasi">
                 <a href="{{ $user->canManageContent() ? route('admin.dashboard') : route('admin.attendance.index') }}" class="hover:text-ink">Panel</a>
                 <i class="ri-arrow-right-s-line"></i><span class="truncate text-fog">{{ $heading ?? $title }}</span>

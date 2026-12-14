@@ -146,7 +146,7 @@ document.addEventListener('alpine:init', () => {
                     if (!this.feed.url) return;
                     QRCode.toCanvas(canvas, this.feed.url, {
                         width: Number(canvas.dataset.size || 280), margin: 1, errorCorrectionLevel: 'M',
-                        color: { dark: '#0b1324', light: '#ffffff' },
+                        color: { dark: '#04130d', light: '#ffffff' },
                     });
                 });
             });
@@ -168,7 +168,7 @@ document.addEventListener('alpine:init', () => {
     Alpine.data('qrImage', (text, size = 220) => ({
         async init() {
             const QRCode = await loadQRCode();
-            QRCode.toCanvas(this.$refs.canvas, text, { width: size, margin: 1, color: { dark: '#0b1324', light: '#ffffff' } });
+            QRCode.toCanvas(this.$refs.canvas, text, { width: size, margin: 1, color: { dark: '#04130d', light: '#ffffff' } });
         },
     }));
 });

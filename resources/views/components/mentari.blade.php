@@ -1,5 +1,5 @@
 {{-- Mentari: maskot robot mekanik (SVG animasi). Sama dengan Mentari di MekanikPintar; mata neon mengikuti pointer (resources/js/mentari.js). --}}
-@props(['size' => 220, 'label' => 'Mentari, asisten Plant ASTO', 'eye' => '#46c3ff'])
+@props(['size' => 220, 'label' => 'Mentari, asisten Plant ASTO', 'eye' => '#44f69c'])
 @php $id = 'm'.substr(md5(uniqid('', true)), 0, 6); @endphp
 <svg {{ $attributes->merge(['class' => 'mentari']) }} width="{{ $size }}" height="{{ round($size * 260 / 220) }}" viewBox="0 0 220 260" role="img" aria-label="{{ $label }}" data-mentari>
     <defs>

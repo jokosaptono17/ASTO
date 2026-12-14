@@ -1,7 +1,7 @@
 # AstoOne — Dokumen Serah-Terima Proyek
 
 > Portal aplikasi Plant ASTO · `https://plantasto.my.id` · repo `jokosaptono17/ASTO` (cabang `main`)
-> Diperbarui 13 Desember 2026, setelah PR #1–#18 (riwayat lengkap di §3). Pemilik proyek: Plant Instruktur, Dept. Plant jobsite ASTO.
+> Diperbarui 14 Desember 2026, setelah PR #1–#19 (riwayat lengkap di §3). Pemilik proyek: Plant Instruktur, Dept. Plant jobsite ASTO.
 > Simpan file ini sebagai arsip; salinan yang selalu mutakhir ada di repo: `docs/HANDOVER.md`.
 
 Dokumen ini adalah titik masuk tunggal untuk siapa pun yang meneruskan pengembangan AstoOne,
@@ -120,8 +120,9 @@ Semua PR sudah di-merge ke `main`.
 | #16 | 25 Nov | Admin Event ujian | Dashboard (berlangsung, ringkasan per periode, grafik 12 bulan, per kategori, perlu perhatian), daftar berskala (cari, kategori, tahun, urut, paginasi), kategori event, arsip, Tempat sampah 30 hari + hapus permanen, aksi massal, rekap Excel | `add_lifecycle_to_exams_table` |
 | #17 | 13 Des | Tema baru + Rekap absensi | Sistem tema "ruang kendali": Terang / Gelap / Malam / Otomatis (ikut HP), token warna per tema, pulau gelap `.is-dark` untuk area berfoto, pemilih tema di semua tata letak & palet Ctrl+K; Rekap absensi dirombak (saringan langsung tanpa tombol, preset periode, pembanding periode lalu, grafik per hari/minggu/bulan, per kegiatan, perlu perhatian); saringan langsung juga di Event ujian, Riwayat poin, Kupon, Bank soal | — |
 | #18 | 13 Des | Ukuran seragam | Ukuran baju & celana per karyawan: kartu di Profil (isi sendiri, buka/tutup + batas waktu dari admin), pengingat di beranda, halaman admin `/admin/seragam` (kelengkapan, sebaran ukuran, saringan langsung, ubah cepat), impor file "Data Seragam" dengan pratinjau & perlindungan isian karyawan, ekspor daftar & rekap pesanan per seksi, field di form Pengguna, Mentari | `add_uniform_sizes_to_users_table` |
+| #19 | 14 Des | Tema hijau "Rimba Kendali" | Kembali ke hijau (atas permintaan pemilik) dengan tampilan lebih modern-elegan: palet zamrud baru di ketiga tema (Gelap hitam-hijau rimba, Terang kabut pagi, Malam hijau fosfor redup tanpa biru), font judul & angka Saira melebar (gantikan Chakra Petch), tombol utama "kaca menyala", navigasi kaca + rel cahaya, lampu indikator di chip status, kontur bercahaya, aura latar; maskot, peta GPS, QR, poster, manifest ikut hijau | — |
 
-Jumlah tes bertambah dari 24 (PR #1) menjadi **142** (PR #18).
+Jumlah tes bertambah dari 24 (PR #1) menjadi **142** (PR #18; PR #19 hanya tampilan).
 
 ---
 
@@ -176,7 +177,7 @@ Keputusan ini dibuat bersama pemilik. Jangan mengubahnya tanpa bertanya.
 |---|---|
 | Backend | PHP 8.3, Laravel 12, MySQL (produksi) · SQLite memori (tes) |
 | Frontend | Blade + Alpine.js 3 + Tailwind CSS 4 (plugin Vite), Remix Icon |
-| Font | Plus Jakarta Sans (teks) + Chakra Petch (angka/judul), di-bundle lewat `@fontsource` (bukan CDN) |
+| Font | Plus Jakarta Sans (teks) + Saira variabel melebar (angka/judul, PR #19), di-bundle lewat `@fontsource-variable` (bukan CDN) |
 | Pustaka JS | `leaflet` (peta area GPS), `qrcode` (QR/kupon/poster), `jsqr` (scan QR di panel) |
 | Excel | Pembaca/penulis XLSX buatan sendiri `App\Services\Spreadsheet` (ZipArchive + XML), tanpa paket Composer tambahan |
 | Gambar | `App\Services\ImageService` (GD → WebP) ke disk `public` (`storage/app/public`) |
@@ -618,16 +619,22 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
   `storeIcon` (ikon persegi), dan `delete`.
 - Tindakan penting dicatat dengan `ActivityLog::record()`.
 
-**Desain** — sistem tema "ruang kendali" (PR #17), semua di `resources/css/app.css`
+**Desain** — sistem tema "Rimba Kendali" (mekanisme tema PR #17, palet hijau PR #19), semua di `resources/css/app.css`
+- **Arah visual**: ruang kendali tambang terbuka di tepi hutan Kalimantan. Permukaan hitam-hijau yang tenang; hijau zamrud
+  dipakai sebagai **cahaya** (tombol utama, status aktif, garis tipis, angka penting), bukan cat untuk bidang luas;
+  kuning hi-vis hanya untuk perhatian/keselamatan; emas kuningan untuk poin. Referensi: panduan material Liquid Glass Apple
+  (kaca hanya untuk lapisan navigasi/kontrol, bukan konten), sistem tema Linear (warna disusun di ruang perseptual LCH/OKLCH).
 - **Token, bukan warna mentah.** Setiap warna adalah variabel `--c-*` yang nilainya berganti per tema
   (`:root`/`[data-theme=dark]`, `[data-theme=light]`, `[data-theme=night]`). Tailwind membacanya lewat `@theme inline`
   sehingga kelas biasa (`bg-bench`, `text-ink`, `border-fg/10`, `bg-neon/15`) otomatis mengikuti tema.
   - Permukaan: `pit` (latar) < `bench` (kartu) < `ridge` (menu/popover). Teks: `ink` > `fog` > `mist`.
-  - `fg` = dasar garis & lapisan tipis (putih di tema gelap, navy di tema terang): **pakai `border-fg/10`, `bg-fg/[0.05]`,
+  - `fg` = dasar garis & lapisan tipis (putih kehijauan di tema gelap, hijau-hitam di tema terang): **pakai `border-fg/10`, `bg-fg/[0.05]`,
     jangan `border-white/10` / `bg-white/5`** — yang putih mentah tidak terlihat di tema Terang.
-  - Aksen: `neon` = aksen utama (biru-sian; namanya dipertahankan dari tema lama), `on-neon` = teks di atas tombol aksen,
-    `hivis`/`on-hivis` = perhatian & berlangsung, `ok` = aman/lulus/fit (hijau), `info` = terjadwal, `alarm`/`alarm-soft` = bahaya,
-    `gold` = saldo poin, `scrim` = penggelap foto (selalu gelap).
+  - Aksen: `neon` = aksen utama (hijau zamrud: `#44f69c` Gelap, `#007e4c` Terang, `#5ec57f` Malam), `neon-deep` = zamrud tua
+    untuk gradien, `on-neon` = teks di atas tombol aksen, `hivis`/`on-hivis` = perhatian & berlangsung, `ok` = aman/lulus/fit
+    (mint-aqua, sedikit berbeda dari aksen), `info` = terjadwal (biru langit; mawar di tema Malam), `alarm`/`alarm-soft` = bahaya,
+    `gold` = saldo poin, `scrim` = penggelap foto (selalu gelap). Takaran cahaya: `--c-glow-a` (pendar tombol/garis), `--c-aura` (aura latar).
+  - Semua pasangan teks/latar utama lolos kontras WCAG AA (dicek saat menyusun palet; `mist` di atas `bench` ≥ 5:1 di ketiga tema).
   - Warna pilihan pengguna (jenis kegiatan, level poin): kelas `.tint` + `style="--tint: #hex"` (otomatis digelapkan di tema Terang).
 - **Pulau gelap** `.is-dark`: area di atas foto/hero (header beranda HP, hero desktop, sapaan dashboard admin, sisi foto halaman masuk,
   sidebar admin, kartu dompet poin) tetap bertoken gelap di tema Terang agar teks putih terbaca. Popover di dalamnya diberi
@@ -641,8 +648,15 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
   ber-`id` dengan atribut `data-live`. Ketik = jeda 350 ms, pilihan/tanggal/centang = langsung; halaman diambil utuh lalu wilayah
   `data-live` ditukar, URL ikut diperbarui, tautan `data-live-href` (ekspor) membawa saringan, paginasi `data-live-page` dimuat di tempat.
   Dipakai di Rekap absensi, Event ujian, Riwayat poin, Kupon, Bank soal, isi paket soal (Pengguna memakai pola fragmen PR #8).
-- Motif: garis kontur bench tambang (`<x-contour>`) + kisi halus `.grid-texture` di header. Font Plus Jakarta Sans + Chakra Petch (angka, judul, kode).
-- Komponen CSS: `.btn-neon` (gradien aksen), `.btn-hivis`, `.btn-ghost`, `.btn-wa`, `.btn-danger`, `.field`, `.label`, `.error`, `.chip` (+ varian),
+- Motif: garis kontur bench tambang (`<x-contour>`, menyala lembut di tema Gelap & pulau gelap) + kisi halus `.grid-texture` di header,
+  aura zamrud tipis di belakang halaman (`body::before`), **rel cahaya** (`.rail-b`, garis zamrud memudar) di bawah bilah atas
+  dan di atas tabbar, lampu indikator kecil di chip `tayang`/`penting`/`darurat` yang tidak berikon.
+- Font: Plus Jakarta Sans (teks, buatan Jakarta) + **Saira** variabel melebar `wdth 112` (judul, angka, kode — nuansa panel
+  instrumen kendaraan) lewat `--font-display--font-variation-settings`. `font-display font-bold` sengaja dilembutkan ke 640 dan
+  `font-semibold` ke 580 (lapisan utilities di akhir app.css) agar judul besar tetap elegan.
+- Kaca hanya untuk lapisan navigasi (tabbar, bilah atas portal & admin, panel peluncur desktop): `backdrop-blur` + `backdrop-saturate`
+  dengan latar ≥ 85% agar teks di belakangnya tidak mengganggu.
+- Komponen CSS: `.btn-neon` (tombol "kaca menyala": gradien vertikal + kilau atas + pendar), `.btn-hivis`, `.btn-ghost`, `.btn-wa`, `.btn-danger`, `.field`, `.label`, `.error`, `.chip` (+ varian),
   `.a-card`, `.a-th`/`.a-td`, `.icon-btn`, `.seg`, `.theme-opt`, `.section-title`, `.exam-opt`, `.nav-cell`, `.code-cell`, `.live-bar`.
 - HP: target sentuh ≥ 44 px, `env(safe-area-inset-*)`, efek hover hanya di `@media (hover: hover)`.
 - Desktop ≥ `lg`: portal memakai `partials/desktop-nav` + `desktop-footer`, dan tabbar disembunyikan.
@@ -695,7 +709,9 @@ mis. "AstoOne Mentari"; Expiration "No expiration") → salin kunci `gsk_…` (h
 | `ParseError ... unexpected token "use"` di view | `use` di dalam `@php` pada view komponen, juga halaman yang dibungkus `<x-layouts.admin>` | Pakai nama kelas lengkap (`\App\Models\…`) |
 | Mentari tidak mengenali "ukuran baju saya" | Koreksi ejaan mengubah "baju" → "baru" (kata di `COMMON`) | Kata domain baru masuk `Language::VOCAB` (ukuran, baju, celana, seragam, …) |
 | Tombol di daftar Event ujian memanggil fungsi yang salah | `x-data` bersarang: `run`/`busy` milik `liveFilter` menutupi milik `examAdmin` | Nama method unik antar komponen bersarang (`examAdmin.quick`) |
-| HP masih menampilkan halaman offline lama | Precache service worker | `VERSION` di `public/sw.js` dinaikkan (PR #17 → `astoone-v2`) |
+| HP masih menampilkan halaman offline lama | Precache service worker | `VERSION` di `public/sw.js` dinaikkan (PR #17 → `astoone-v2`, PR #19 → `astoone-v3`) |
+| Judul Saira terlihat terlalu tebal / `lg:font-…` tidak berpengaruh pada `font-display` | Aturan `.font-display.font-bold` (640) & `.font-semibold` (580) di akhir app.css lebih spesifik | Pakai `font-semibold`/`font-medium` langsung pada judulnya; ubah angka di aturan itu bila perlu |
+| Warna tema di bilah status HP / ikon PWA belum hijau | `theme-color` diatur di 3 tempat | `partials/head` (nilai awal & skrip), `THEME_BAR` di app.js, `public/manifest.webmanifest` (+ uji `ThemeTest`) |
 
 ---
 
