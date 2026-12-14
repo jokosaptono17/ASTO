@@ -43,7 +43,7 @@ window.addEventListener('appinstalled', () => { Alpine.store('install').installe
 /* ---------- Tema tampilan: Otomatis (ikut HP) · Terang · Gelap · Malam ---------- */
 // Nilai awal sudah dipasang skrip di partials/head (sebelum CSS) — store ini hanya mengubah & menyimpan.
 const THEME_KEY = 'astoone.theme';
-const THEME_BAR = { light: '#eef2f8', dark: '#070b14', night: '#000000' };
+const THEME_BAR = { light: '#f0f6f3', dark: '#040f0b', night: '#000000' };
 const prefersLight = window.matchMedia('(prefers-color-scheme: light)');
 const readTheme = () => { try { return localStorage.getItem(THEME_KEY) || 'system'; } catch { return 'system'; } };
 
@@ -52,7 +52,7 @@ Alpine.store('theme', {
         { id: 'system', label: 'Otomatis', icon: 'ri-contrast-2-line', hint: 'Ikuti pengaturan HP' },
         { id: 'light', label: 'Terang', icon: 'ri-sun-line', hint: 'Jelas di siang hari & ruangan terang' },
         { id: 'dark', label: 'Gelap', icon: 'ri-moon-clear-line', hint: 'Nyaman di mata, hemat baterai' },
-        { id: 'night', label: 'Malam', icon: 'ri-moon-foggy-line', hint: 'Hitam pekat & hangat untuk shift malam' },
+        { id: 'night', label: 'Malam', icon: 'ri-moon-foggy-line', hint: 'Hitam pekat & hijau redup untuk shift malam' },
     ],
     mode: readTheme(),
     resolved: document.documentElement.dataset.theme || 'dark',

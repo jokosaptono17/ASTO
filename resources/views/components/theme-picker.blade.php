@@ -3,9 +3,9 @@
 @php
     // Warna pratinjau sengaja tetap (bukan token) agar tiap kartu menampilkan temanya sendiri
     $swatch = [
-        'light' => ['#eef2f8', '#ffffff', '#0a6fd6', '#0c1528'],
-        'dark' => ['#070b14', '#141c2e', '#46c3ff', '#e9eef9'],
-        'night' => ['#000000', '#161411', '#ffb15c', '#ebe1d1'],
+        'light' => ['#f0f6f3', '#ffffff', '#007e4c', '#081b14'],
+        'dark' => ['#040f0b', '#10231b', '#44f69c', '#e7f4ed'],
+        'night' => ['#000000', '#0c120f', '#5ec57f', '#cfdbd1'],
     ];
 @endphp
 <div {{ $attributes->merge(['class' => 'grid grid-cols-4 gap-2']) }} x-data role="radiogroup" aria-label="Tema tampilan">

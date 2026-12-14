@@ -13,7 +13,7 @@
                 <span class="h-2 w-2 rounded-full bg-neon shadow-[0_0_10px_var(--c-neon)]"></span>
                 {{ now()->locale('id')->translatedFormat('l, j F Y') }} · <span class="font-display font-semibold text-ink" x-text="time"></span>
             </p>
-            <h1 class="mt-5 max-w-3xl font-display text-[3.6rem] leading-[1.02] font-bold tracking-tight text-balance drop-shadow-[0_4px_30px_rgba(0,0,0,.5)]">
+            <h1 class="mt-5 max-w-3xl font-display text-[3.6rem] leading-[1.02] font-semibold tracking-tight text-balance drop-shadow-[0_4px_30px_rgba(0,0,0,.5)]">
                 <span x-text="greeting">Halo</span>, {{ $user->firstName() }}.<br>Mau buka apa hari ini?
             </h1>
             <p class="mt-4 flex items-center gap-4 text-[15px] text-fog">

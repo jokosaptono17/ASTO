@@ -40,7 +40,7 @@ class ThemeTest extends TestCase
     public function test_manifest_uses_new_brand_colours(): void
     {
         $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
-        $this->assertSame('#070b14', $manifest['theme_color']);
-        $this->assertSame('#070b14', $manifest['background_color']);
+        $this->assertSame('#040f0b', $manifest['theme_color']);
+        $this->assertSame('#040f0b', $manifest['background_color']);
     }
 }

@@ -2,7 +2,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<meta name="theme-color" content="#070b14">
+<meta name="theme-color" content="#040f0b">
 <meta name="color-scheme" content="{{ $themeLock === 'light' ? 'light' : ($themeLock ? 'dark' : 'dark light') }}">
 <meta name="description" content="{{ \App\Models\Setting::get('site_tagline') }}">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,7 @@
         d.setAttribute('data-theme', theme);
         d.setAttribute('data-theme-mode', lock ? 'lock' : mode);
         var bar = document.querySelector('meta[name="theme-color"]');
-        if (bar) bar.setAttribute('content', { light: '#eef2f8', dark: '#070b14', night: '#000000' }[theme]);
+        if (bar) bar.setAttribute('content', { light: '#f0f6f3', dark: '#040f0b', night: '#000000' }[theme]);
     })();
 </script>
 <link rel="manifest" href="/manifest.webmanifest">

@@ -27,7 +27,7 @@ class AppLinkController extends Controller
 
     public function create(): View
     {
-        return view('admin.apps.form', ['app' => new AppLink(['color' => '#46C3FF', 'icon' => 'ri-apps-2-fill', 'placement' => 'list', 'new_tab' => true, 'is_active' => true, 'health_check' => true]), 'categories' => Category::orderBy('sort_order')->get()]);
+        return view('admin.apps.form', ['app' => new AppLink(['color' => '#44F69C', 'icon' => 'ri-apps-2-fill', 'placement' => 'list', 'new_tab' => true, 'is_active' => true, 'health_check' => true]), 'categories' => Category::orderBy('sort_order')->get()]);
     }
 
     public function store(Request $request, ImageService $images): RedirectResponse

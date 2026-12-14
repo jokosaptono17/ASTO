@@ -16,7 +16,7 @@
         <div class="relative flex flex-wrap items-end gap-6 p-6 lg:p-8">
             <div class="grow">
                 <p class="text-sm text-fog">{{ now()->locale('id')->translatedFormat('l, j F Y') }}</p>
-                <h1 class="mt-1 font-display text-[1.9rem] leading-tight font-bold lg:text-[2.4rem]">{{ $greet }}, {{ $me->firstName() }}</h1>
+                <h1 class="mt-1 font-display text-[1.9rem] leading-tight font-semibold tracking-tight lg:text-[2.4rem]">{{ $greet }}, {{ $me->firstName() }}</h1>
                 <p class="mt-2 max-w-2xl text-fog">
                     @if ($attendance['open'])
                         <span class="font-semibold text-neon">{{ $attendance['open'] }} absen sedang dibuka</span> ·

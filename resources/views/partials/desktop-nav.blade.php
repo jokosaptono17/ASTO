@@ -15,7 +15,7 @@
 @endphp
 <header x-data="{ scrolled: false, menu: false }" @scroll.window.throttle.50ms="scrolled = window.scrollY > 24"
         class="desk-nav hidden lg:block {{ $overlay ? 'fixed' : 'sticky' }} inset-x-0 top-0 z-40 transition-colors duration-300"
-        :class="{{ $overlay ? 'scrolled' : 'true' }} ? 'border-b border-fg/[0.07] bg-pit/85 backdrop-blur-xl' : 'is-dark border-b border-transparent bg-gradient-to-b from-black/45 to-transparent'">
+        :class="{{ $overlay ? 'scrolled' : 'true' }} ? 'rail-b border-b border-fg/[0.07] bg-pit/85 backdrop-blur-xl backdrop-saturate-150' : 'is-dark border-b border-transparent bg-gradient-to-b from-black/45 to-transparent'">
     <div class="mx-auto flex h-[72px] max-w-7xl items-center gap-6 px-8 xl:gap-10">
         <a href="{{ route('home') }}" class="flex shrink-0 items-center gap-3">
             <img src="/images/plant-asto.png" alt="" class="h-10 w-auto drop-shadow-[0_6px_14px_rgba(0,0,0,.5)]">

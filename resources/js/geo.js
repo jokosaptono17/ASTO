@@ -229,12 +229,12 @@ document.addEventListener('alpine:init', () => {
             this._tiles.jalan = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 20, maxNativeZoom: 19, attribution: '© OpenStreetMap' });
             this._tiles.satelit.addTo(map);
             L.control.zoom({ position: 'topright' }).addTo(map);
-            others.forEach((o) => o.polygon?.length > 2 && L.polygon(o.polygon, { color: window.themeColor?.('mist') || '#7f8ba6', weight: 1.5, dashArray: '4 4', fillOpacity: 0.06, interactive: false })
+            others.forEach((o) => o.polygon?.length > 2 && L.polygon(o.polygon, { color: window.themeColor?.('mist') || '#90ab9d', weight: 1.5, dashArray: '4 4', fillOpacity: 0.06, interactive: false })
                 .bindTooltip(o.name, { permanent: true, direction: 'center', className: 'area-label' }).addTo(map));
-            this._poly = L.polygon([], { color: '#46c3ff', weight: 3, fillColor: '#46c3ff', fillOpacity: 0.16 }).addTo(map);
+            this._poly = L.polygon([], { color: '#44f69c', weight: 3, fillColor: '#44f69c', fillOpacity: 0.16 }).addTo(map);
             this._vertices = L.layerGroup().addTo(map);
             this._meRing = L.circle([0, 0], { radius: 1, color: '#ffc23d', weight: 1, fillOpacity: 0.12, interactive: false });
-            this._meDot = L.circleMarker([0, 0], { radius: 7, color: '#070b14', weight: 3, fillColor: '#ffc23d', fillOpacity: 1, interactive: false });
+            this._meDot = L.circleMarker([0, 0], { radius: 7, color: '#040f0b', weight: 3, fillColor: '#ffc23d', fillOpacity: 1, interactive: false });
             map.on('click', (e) => this.points.push([+e.latlng.lat.toFixed(7), +e.latlng.lng.toFixed(7)]));
             map.on('dragstart', () => { this.follow = false; });
             this._map = map;

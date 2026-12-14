@@ -22,7 +22,7 @@
                 </div>
             </div>
             <div class="max-w-xl">
-                <p class="font-display text-[3.4rem] leading-[1.02] font-bold text-balance xl:text-[4rem]">Satu pintu untuk semua aplikasi Plant ASTO</p>
+                <p class="font-display text-[3.4rem] leading-[1.02] font-semibold tracking-tight text-balance xl:text-[4rem]">Satu pintu untuk semua aplikasi Plant ASTO</p>
                 <ul class="mt-8 grid max-w-lg grid-cols-3 gap-3 text-sm">
                     <li class="rounded-2xl border border-fg/10 bg-black/30 p-4 backdrop-blur-md"><i class="ri-apps-2-line text-2xl text-neon"></i><p class="mt-2 font-semibold">Semua aplikasi</p><p class="text-xs text-fog">LMS, workshop, induksi, dan lainnya</p></li>
                     <li class="rounded-2xl border border-fg/10 bg-black/30 p-4 backdrop-blur-md"><i class="ri-map-pin-2-line text-2xl text-neon"></i><p class="mt-2 font-semibold">Absensi GPS</p><p class="text-xs text-fog">P5M & safety talk dengan cek fatigue</p></li>

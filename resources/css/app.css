@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/plus-jakarta-sans';
-@import '@fontsource/chakra-petch/500.css';
-@import '@fontsource/chakra-petch/600.css';
-@import '@fontsource/chakra-petch/700.css';
+@import '@fontsource-variable/saira/wdth.css';
 @import './remixicon.css';
 
 @source '../../storage/framework/views/*.php';
@@ -10,19 +8,24 @@
 @source '../**/*.js';
 
 /*
- * AstoOne — sistem tema "ruang kendali" (PR #17).
+ * AstoOne — sistem tema "Rimba Kendali" (PR #19, menggantikan palet biru PR #17).
+ *
+ * Ruang kendali tambang terbuka di tepi hutan Kalimantan: permukaan hitam-hijau rimba yang tenang,
+ * sinyal hijau zamrud yang "menyala" seperti lampu panel kabin, garis kontur bench sebagai motif,
+ * kuning hi-vis HANYA untuk perhatian/keselamatan, dan emas kuningan untuk Poin HEBAT.
  *
  * Tiga tema, satu set token. Komponen & kelas utilitas hanya memakai token di bawah,
  * jadi mengganti tema cukup mengganti nilai variabel --c-* pada <html data-theme="…">:
- *   dark  (Gelap) — navy pekat, aksen "ion" biru-sian, hi-vis kuning untuk perhatian
- *   light (Terang) — abu-biru terang, kartu putih, aksen biru tegas (kontras AA)
- *   night (Malam) — hitam OLED, warna hangat rendah biru untuk shift malam
+ *   dark  (Gelap)  — hitam-hijau rimba, aksen zamrud bercahaya (bawaan)
+ *   light (Terang) — kabut pagi: latar hijau-abu sangat muda, kartu putih, aksen zamrud tua (kontras AA)
+ *   night (Malam)  — hitam OLED, hijau fosfor redup & teks lembut, tanpa biru, untuk shift malam
  * Mode "system" (bawaan) memilih dark/light mengikuti HP — lihat partials/head.
+ * Nilai warna dirancang di ruang warna OKLCH (terang yang seragam secara persepsi) lalu dicek kontrasnya.
  *
- * Nama token lama dipertahankan agar kelas lama tetap jalan:
- *   neon  = warna AKSEN UTAMA (bukan lagi hijau)   ok    = sukses/aman (hijau)   gold = saldo poin
- *   hivis = perhatian/berlangsung (kuning safety)  alarm = bahaya     info = terjadwal/informasi
- *   fg    = dasar garis & lapisan tipis (putih di tema gelap, navy di tema terang)
+ * Arti token:
+ *   neon  = AKSEN UTAMA (hijau zamrud)          ok    = sukses/aman (mint-aqua)   gold = saldo/hadiah poin
+ *   hivis = perhatian/berlangsung (kuning safety) alarm = bahaya                info = terjadwal/informasi
+ *   fg    = dasar garis & lapisan tipis (putih kehijauan di tema gelap, hijau-hitam di tema terang)
  *   pit < bench < ridge = latar halaman < kartu < elemen terangkat; ink > fog > mist = teks
  *
  * .is-dark = "pulau gelap" (header berfoto, hero, layar proyektor): tetap bertoken gelap
@@ -30,7 +33,9 @@
  */
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Chakra Petch', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
+    /* Saira agak melebar (wdth 112) = karakter panel instrumen kendaraan; dipakai untuk judul & angka */
+    --font-display: 'Saira Variable', 'Plus Jakarta Sans Variable', ui-sans-serif, sans-serif;
+    --font-display--font-variation-settings: 'wdth' 112;
     --shadow-glow: 0 0 0 1px color-mix(in oklab, var(--c-neon) 35%, transparent), 0 0 28px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent);
     --shadow-card: var(--c-card-shadow);
     --shadow-pop: var(--c-pop-shadow);
@@ -64,33 +69,34 @@
 
 /* ---------- Gelap (bawaan) — juga dipakai pulau .is-dark di tema Terang ---------- */
 :root, [data-theme='dark'], [data-theme='light'] .is-dark {
-    --c-pit: #070b14;
-    --c-bench: #0d1322;
-    --c-ridge: #141c2e;
-    --c-seam: #1f2a43;
-    --c-fg: #ffffff;
-    --c-ink: #e9eef9;
-    --c-fog: #b6c0d6;
-    --c-mist: #7f8ba6;
-    --c-neon: #46c3ff;
-    --c-neon-soft: #a9e2ff;
-    --c-neon-deep: #2f6bff;
-    --c-on-neon: #03111f;
-    --c-hivis: #ffc23d;
+    --c-pit: #040f0b;
+    --c-bench: #0a1913;
+    --c-ridge: #10231b;
+    --c-seam: #1d382c;
+    --c-fg: #effcf5;
+    --c-ink: #e7f4ed;
+    --c-fog: #bdd2c7;
+    --c-mist: #90ab9d;
+    --c-neon: #44f69c;
+    --c-neon-soft: #bafcd4;
+    --c-neon-deep: #00a267;
+    --c-on-neon: #001e0f;
+    --c-hivis: #ffc131;
     --c-hivis-deep: #e08e00;
     --c-on-hivis: #1a1203;
-    --c-alarm: #ff5d6b;
-    --c-alarm-soft: #ffa3ab;
-    --c-ok: #3ee0a1;
-    --c-info: #93a8ff;
-    --c-scrim: #03060d;
-    --c-gold: #ffd76a;
-    --c-glow-a: 55%;
-    --c-grid: rgb(140 175 255 / .055);
-    --c-card-shadow: inset 0 1px 0 rgb(255 255 255 / .045), 0 18px 40px -26px rgb(0 0 0 / .8);
-    --c-pop-shadow: 0 24px 60px -12px rgb(0 0 0 / .72), 0 0 0 1px rgb(255 255 255 / .06);
-    --c-field: rgb(255 255 255 / .035);
-    --c-field-line: rgb(255 255 255 / .11);
+    --c-alarm: #ff6367;
+    --c-alarm-soft: #ffadac;
+    --c-ok: #52e9c2;
+    --c-info: #71c9fa;
+    --c-scrim: #010604;
+    --c-gold: #f2c86c;
+    --c-glow-a: 50%;
+    --c-aura: 9%;
+    --c-grid: rgb(120 255 190 / .05);
+    --c-card-shadow: inset 0 1px 0 rgb(239 252 245 / .05), 0 18px 40px -26px rgb(0 0 0 / .85);
+    --c-pop-shadow: 0 24px 60px -12px rgb(0 0 0 / .75), 0 0 0 1px rgb(239 252 245 / .07);
+    --c-field: rgb(239 252 245 / .035);
+    --c-field-line: rgb(239 252 245 / .11);
     color-scheme: dark;
 }
 [data-theme='light'] .is-dark { color: var(--c-ink); }
@@ -98,67 +104,69 @@
 /* Warna latar halaman sebenarnya — dihitung di <html>, jadi pulau gelap tetap tahu latar halaman */
 html { --c-page: var(--c-pit); }
 
-/* ---------- Terang ---------- */
+/* ---------- Terang: kabut pagi ---------- */
 [data-theme='light'], [data-theme='light'] .is-dark .is-themed {
-    --c-pit: #eef2f8;
+    --c-pit: #f0f6f3;
     --c-bench: #ffffff;
     --c-ridge: #ffffff;
-    --c-seam: #e3e9f2;
-    --c-fg: #0f1a33;
-    --c-ink: #0c1528;
-    --c-fog: #3b4862;
-    --c-mist: #66728c;
-    --c-neon: #0a6fd6;
-    --c-neon-soft: #0858ad;
-    --c-neon-deep: #3346d6;
+    --c-seam: #e0e9e3;
+    --c-fg: #0b2419;
+    --c-ink: #081b14;
+    --c-fog: #3a4e45;
+    --c-mist: #5b7066;
+    --c-neon: #007e4c;
+    --c-neon-soft: #00653d;
+    --c-neon-deep: #005c47;
     --c-on-neon: #ffffff;
-    --c-hivis: #b35a00;
-    --c-hivis-deep: #8f4700;
+    --c-hivis: #ab5e0c;
+    --c-hivis-deep: #8a4b00;
     --c-on-hivis: #ffffff;
-    --c-alarm: #d42f3f;
-    --c-alarm-soft: #b3202f;
-    --c-ok: #08825a;
-    --c-info: #3550c8;
-    --c-scrim: #03060d;
-    --c-gold: #9a5b00;
-    --c-glow-a: 22%;
-    --c-grid: rgb(15 26 51 / .045);
-    --c-card-shadow: 0 1px 2px rgb(15 26 51 / .05), 0 10px 28px -18px rgb(15 26 51 / .22);
-    --c-pop-shadow: 0 22px 50px -14px rgb(15 26 51 / .3), 0 0 0 1px rgb(15 26 51 / .07);
+    --c-alarm: #c92f33;
+    --c-alarm-soft: #ac262a;
+    --c-ok: #007858;
+    --c-info: #1964b7;
+    --c-scrim: #010604;
+    --c-gold: #986116;
+    --c-glow-a: 24%;
+    --c-aura: 7%;
+    --c-grid: rgb(11 36 25 / .05);
+    --c-card-shadow: 0 1px 2px rgb(11 36 25 / .05), 0 10px 28px -18px rgb(11 36 25 / .22);
+    --c-pop-shadow: 0 22px 50px -14px rgb(11 36 25 / .28), 0 0 0 1px rgb(11 36 25 / .07);
     --c-field: #ffffff;
-    --c-field-line: rgb(15 26 51 / .15);
+    --c-field-line: rgb(11 36 25 / .16);
     color-scheme: light;
 }
 
-/* ---------- Malam: hitam OLED, hangat, rendah cahaya biru ---------- */
+/* ---------- Malam: hitam OLED, hijau fosfor redup, tanpa biru ---------- */
 [data-theme='night'] {
     --c-pit: #000000;
-    --c-bench: #0c0b0a;
-    --c-ridge: #161411;
-    --c-seam: #26211b;
-    --c-fg: #fff2df;
-    --c-ink: #ebe1d1;
-    --c-fog: #bcaf9b;
-    --c-mist: #8a7e6c;
-    --c-neon: #ffb15c;
-    --c-neon-soft: #ffd3a1;
-    --c-neon-deep: #e07b2e;
-    --c-on-neon: #1d0f02;
-    --c-hivis: #f2dc6b;
-    --c-hivis-deep: #c9a93a;
+    --c-bench: #050907;
+    --c-ridge: #0c120f;
+    --c-seam: #1a231e;
+    --c-fg: #e6f2ea;
+    --c-ink: #cfdbd1;
+    --c-fog: #a8b7ab;
+    --c-mist: #7a897d;
+    --c-neon: #5ec57f;
+    --c-neon-soft: #aee1bb;
+    --c-neon-deep: #307e4b;
+    --c-on-neon: #021407;
+    --c-hivis: #ddbe5f;
+    --c-hivis-deep: #b39a3e;
     --c-on-hivis: #1a1503;
-    --c-alarm: #ff6f61;
-    --c-alarm-soft: #ffab9f;
-    --c-ok: #a7d46d;
-    --c-info: #e6b0c4;
+    --c-alarm: #ee6f5d;
+    --c-alarm-soft: #f2a89b;
+    --c-ok: #9ec36d;
+    --c-info: #d8a2ba;
     --c-scrim: #000000;
-    --c-gold: #f2d27a;
-    --c-glow-a: 22%;
-    --c-grid: rgb(255 190 120 / .035);
-    --c-card-shadow: inset 0 1px 0 rgb(255 242 223 / .035);
-    --c-pop-shadow: 0 24px 60px -10px rgb(0 0 0 / .95), 0 0 0 1px rgb(255 242 223 / .07);
-    --c-field: rgb(255 242 223 / .035);
-    --c-field-line: rgb(255 242 223 / .11);
+    --c-gold: #d9be7c;
+    --c-glow-a: 20%;
+    --c-aura: 4%;
+    --c-grid: rgb(150 230 180 / .035);
+    --c-card-shadow: inset 0 1px 0 rgb(230 242 234 / .035);
+    --c-pop-shadow: 0 24px 60px -10px rgb(0 0 0 / .95), 0 0 0 1px rgb(230 242 234 / .07);
+    --c-field: rgb(230 242 234 / .035);
+    --c-field-line: rgb(230 242 234 / .11);
     color-scheme: dark;
 }
 
@@ -169,11 +177,18 @@ html { --c-page: var(--c-pit); }
 @layer base {
     html { -webkit-tap-highlight-color: transparent; }
     body { @apply bg-pit font-sans text-ink antialiased; }
+    /* Aura: cahaya zamrud sangat tipis di belakang halaman (tetap di tempat saat menggulir) */
+    body::before {
+        content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        background:
+            radial-gradient(70rem 38rem at 88% -14rem, color-mix(in oklab, var(--c-neon) var(--c-aura), transparent), transparent 70%),
+            radial-gradient(60rem 34rem at -12% 108%, color-mix(in oklab, var(--c-neon-deep) var(--c-aura), transparent), transparent 70%);
+    }
     /* Transisi lembut saat berganti tema (dimatikan bila pengguna memilih kurangi gerak) */
     html.theme-anim, html.theme-anim * { transition: background-color .35s ease, border-color .35s ease, color .25s ease, fill .25s ease !important; }
     [x-cloak] { display: none !important; }
     ::selection { background: color-mix(in oklab, var(--c-neon) 32%, transparent); color: var(--c-ink); }
-    :focus-visible { outline: 2px solid var(--c-neon); outline-offset: 2px; border-radius: 6px; }
+    :focus-visible { outline: 2px solid var(--c-neon); outline-offset: 3px; border-radius: 6px; }
     input, select, textarea, button { font: inherit; }
     input[type='date']::-webkit-calendar-picker-indicator,
     input[type='datetime-local']::-webkit-calendar-picker-indicator,
@@ -187,6 +202,8 @@ html { --c-page: var(--c-pit); }
     /* Kontur bench tambang (SVG inline) */
     .contour { color: var(--c-neon); }
     .contour path { fill: none; stroke: currentColor; vector-effect: non-scaling-stroke; }
+    /* Garis kontur "menyala" seperti peta topo di layar kendali (tema gelap & pulau gelap saja) */
+    [data-theme='dark'] .contour, [data-theme='light'] .is-dark .contour { filter: drop-shadow(0 0 5px color-mix(in oklab, var(--c-neon) 45%, transparent)); }
 
     /* Kisi halus ala layar kendali — dipakai di header/hero */
     .grid-texture {
@@ -204,14 +221,15 @@ html { --c-page: var(--c-pit); }
     /* Header beranda HP (selalu pulau gelap) */
     .pit-header {
         background:
-            radial-gradient(110% 80% at 90% -10%, color-mix(in oklab, var(--c-neon) 34%, transparent), transparent 62%),
-            radial-gradient(90% 70% at -10% 0%, color-mix(in oklab, var(--c-neon-deep) 38%, transparent), transparent 70%),
-            linear-gradient(180deg, color-mix(in oklab, var(--c-ridge) 70%, var(--c-neon-deep) 12%) 0%, var(--c-pit) 100%);
+            radial-gradient(110% 80% at 92% -12%, color-mix(in oklab, var(--c-neon) 26%, transparent), transparent 62%),
+            radial-gradient(90% 70% at -10% 0%, color-mix(in oklab, var(--c-neon-deep) 42%, transparent), transparent 70%),
+            linear-gradient(180deg, color-mix(in oklab, var(--c-ridge) 72%, var(--c-neon-deep) 14%) 0%, var(--c-pit) 100%);
     }
 
     .panel {
         @apply rounded-[26px] border border-fg/[0.08] bg-bench/90 backdrop-blur-xl;
         box-shadow: var(--c-card-shadow);
+        background-image: linear-gradient(180deg, color-mix(in oklab, var(--c-fg) 3%, transparent), transparent 38%);
     }
 
     /* Ikon aplikasi */
@@ -219,7 +237,7 @@ html { --c-page: var(--c-pit); }
         @apply relative grid place-items-center rounded-full transition duration-200;
         background: radial-gradient(circle at 30% 25%, color-mix(in oklab, var(--app) 85%, white) 0%, var(--app) 45%, color-mix(in oklab, var(--app) 55%, black) 100%);
         box-shadow: 0 8px 22px -8px color-mix(in oklab, var(--app) 70%, transparent), inset 0 -3px 0 rgb(0 0 0 / .18);
-        color: color-mix(in oklab, var(--app) 18%, #050a12);
+        color: color-mix(in oklab, var(--app) 18%, #03120b);
     }
     .app-chip {
         @apply relative grid place-items-center rounded-2xl border transition duration-200;
@@ -228,7 +246,7 @@ html { --c-page: var(--c-pit); }
         color: var(--app);
     }
     /* Warna merek aplikasi terlalu terang untuk latar putih: gelapkan sedikit */
-    .app-chip:where([data-theme='light'] *):not(:where(.is-dark *)) { color: color-mix(in oklab, var(--app) 62%, #0c1528); background: color-mix(in oklab, var(--app) 14%, white); }
+    .app-chip:where([data-theme='light'] *):not(:where(.is-dark *)) { color: color-mix(in oklab, var(--app) 62%, #081b14); background: color-mix(in oklab, var(--app) 14%, white); }
     a:active .app-orb, a:active .app-chip, button:active .app-chip { transform: scale(.92); }
 
     .status-dot { @apply absolute h-2.5 w-2.5 rounded-full ring-2 ring-bench; }
@@ -243,11 +261,11 @@ html { --c-page: var(--c-pit); }
     .btn, .btn-neon, .btn-ghost, .btn-wa, .btn-hivis, .btn-danger { @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 text-[15px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40; }
     .btn-neon {
         @apply text-on-neon active:scale-[.98];
-        background: linear-gradient(135deg, var(--c-neon) 0%, color-mix(in oklab, var(--c-neon) 55%, var(--c-neon-deep)) 100%);
-        box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 10px 28px -12px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent);
+        background: linear-gradient(180deg, color-mix(in oklab, var(--c-neon) 88%, white) 0%, var(--c-neon) 42%, color-mix(in oklab, var(--c-neon) 68%, var(--c-neon-deep)) 100%);
+        box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -1px 0 rgb(0 0 0 / .14), 0 0 0 1px color-mix(in oklab, var(--c-neon-deep) 45%, transparent), 0 12px 30px -14px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent);
     }
-    .btn-neon:hover { filter: brightness(1.08) saturate(1.05); }
-    .btn-ghost { @apply border border-fg/[0.12] bg-fg/[0.04] text-ink hover:border-fg/20 hover:bg-fg/[0.08]; }
+    .btn-neon:hover { filter: brightness(1.06) saturate(1.04); box-shadow: inset 0 1px 0 rgb(255 255 255 / .38), inset 0 -1px 0 rgb(0 0 0 / .14), 0 0 0 1px color-mix(in oklab, var(--c-neon-deep) 45%, transparent), 0 14px 36px -12px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
+    .btn-ghost { @apply border border-fg/[0.12] bg-fg/[0.04] text-ink hover:border-fg/20 hover:bg-fg/[0.08]; box-shadow: inset 0 1px 0 color-mix(in oklab, var(--c-fg) 5%, transparent); }
     .btn-wa { @apply border border-ok/30 bg-ok/10 text-ok hover:bg-ok/20; }
     .btn-hivis { @apply bg-hivis text-on-hivis hover:brightness-110 active:scale-[.98]; box-shadow: 0 10px 28px -12px color-mix(in oklab, var(--c-hivis) var(--c-glow-a), transparent); }
     .btn-danger { @apply bg-alarm text-white hover:brightness-110 active:scale-[.98]; }
@@ -271,10 +289,14 @@ html { --c-page: var(--c-pit); }
     .pin-key { @apply grid h-16 place-items-center rounded-2xl font-display text-[1.6rem] font-medium text-ink transition select-none hover:bg-fg/[0.05] active:scale-95 active:bg-neon/15; }
 
     /* Navigasi bawah (HP) */
+    /* Lapisan navigasi = kaca (seperti Liquid Glass: hanya untuk kontrol & navigasi, bukan konten) */
     .tabbar {
-        @apply fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-fg/[0.08] bg-pit/88 backdrop-blur-xl;
+        @apply fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[480px] border-t border-fg/[0.07] bg-pit/[0.9] backdrop-blur-2xl backdrop-saturate-150;
         padding-bottom: env(safe-area-inset-bottom);
     }
+    /* Rel cahaya: garis zamrud tipis yang memudar di ujung, penanda lapisan navigasi (elemen harus sudah fixed/sticky) */
+    .rail-b::after { content: ''; @apply pointer-events-none absolute inset-x-[8%] -bottom-px h-px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c-neon) 38%, transparent), transparent); }
+    .tabbar::after { content: ''; @apply pointer-events-none absolute inset-x-6 -top-px h-px; background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--c-neon) 45%, transparent), transparent); }
     .tab { @apply relative flex flex-1 flex-col items-center gap-0.5 pt-2.5 pb-2 text-[11px] font-medium text-mist transition; }
     .tab i { @apply text-[22px] leading-none; }
     .tab[aria-current='page'] { @apply text-neon; }
@@ -294,11 +316,13 @@ html { --c-page: var(--c-pit); }
     .scroller::-webkit-scrollbar { display: none; }
 
     /* Admin */
-    .a-card { @apply rounded-2xl border border-fg/[0.08] bg-bench; box-shadow: var(--c-card-shadow); }
+    .a-card { @apply rounded-2xl border border-fg/[0.08] bg-bench; box-shadow: var(--c-card-shadow); background-image: linear-gradient(180deg, color-mix(in oklab, var(--c-fg) 2.5%, transparent), transparent 42%); }
     .a-th { @apply px-4 py-3 text-left text-xs font-semibold text-mist; }
     .a-td { @apply border-t border-fg/[0.06] px-4 py-3 align-middle text-sm; }
     .chip, .chip-tayang, .chip-terjadwal, .chip-berakhir, .chip-nonaktif, .chip-info, .chip-penting, .chip-darurat { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold; }
     .chip-tayang { @apply bg-ok/15 text-ok; }
+    /* Lampu indikator kecil ala panel kendali — hanya bila chip tidak berikon */
+    :is(.chip-tayang, .chip-penting, .chip-darurat):not(:has(i))::before { content: ''; @apply h-1.5 w-1.5 shrink-0 rounded-full bg-current; box-shadow: 0 0 6px currentColor; }
     .chip-terjadwal { @apply bg-info/15 text-info; }
     .chip-berakhir { @apply bg-fg/10 text-mist; }
     .chip-nonaktif { @apply bg-alarm/15 text-alarm-soft; }
@@ -308,20 +332,20 @@ html { --c-page: var(--c-pit); }
     .side-link { @apply relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-fog transition hover:bg-fg/[0.05] hover:text-ink; }
     .side-link i { @apply text-lg text-mist transition; }
     .side-link:hover i { @apply text-fog; }
-    .side-link[aria-current='page'] { @apply bg-neon/10 text-neon; }
+    .side-link[aria-current='page'] { @apply text-neon; background: linear-gradient(90deg, color-mix(in oklab, var(--c-neon) 15%, transparent), color-mix(in oklab, var(--c-neon) 4%, transparent)); }
     .side-link[aria-current='page'] i { @apply text-neon; }
     .side-link[aria-current='page']::before { content: ''; @apply absolute top-2 bottom-2 -left-3 w-[3px] rounded-r-full bg-neon; box-shadow: 0 0 10px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
     .menu-item { @apply flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-fog transition hover:bg-fg/[0.06] hover:text-ink; }
     .menu-item i { @apply text-lg; }
     .exam-check { @apply h-[18px] w-[18px] cursor-pointer appearance-none rounded-md border border-fg/25 bg-fg/[0.03] transition checked:border-neon checked:bg-neon indeterminate:border-neon indeterminate:bg-neon/40 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-neon/20;
         background-position: center; background-repeat: no-repeat; background-size: 12px; }
-    .exam-check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2303111f'%3E%3Cpath d='M10 15.17 19.19 6l1.41 1.41L10 18 3.64 11.64l1.41-1.41z'/%3E%3C/svg%3E"); }
+    .exam-check:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23001e0f'%3E%3Cpath d='M10 15.17 19.19 6l1.41 1.41L10 18 3.64 11.64l1.41-1.41z'/%3E%3C/svg%3E"); }
     .exam-check:checked:where([data-theme='light'] *):not(:where(.is-dark *)) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M10 15.17 19.19 6l1.41 1.41L10 18 3.64 11.64l1.41-1.41z'/%3E%3C/svg%3E"); }
     .icon-btn { @apply grid h-9 w-9 place-items-center rounded-xl text-mist transition hover:bg-fg/[0.06] hover:text-ink; }
 
     /* Warna pilihan pengguna (jenis kegiatan, level poin): digelapkan di tema Terang agar terbaca */
     .tint { --tint-ink: var(--tint); color: var(--tint-ink); }
-    .tint:where([data-theme='light'] *):not(:where(.is-dark *)) { --tint-ink: color-mix(in oklab, var(--tint) 58%, #0c1528); }
+    .tint:where([data-theme='light'] *):not(:where(.is-dark *)) { --tint-ink: color-mix(in oklab, var(--tint) 58%, #081b14); }
     .tint-bg { background: color-mix(in oklab, var(--tint) 16%, transparent); }
 
     /* Kotak centang & radio bawaan ikut warna aksen */
@@ -347,8 +371,8 @@ html { --c-page: var(--c-pit); }
     .size-opt:has(input:focus-visible) { @apply ring-4 ring-neon/25; }
     .size-chip { @apply inline-grid h-7 min-w-9 place-items-center rounded-lg border border-fg/[0.12] bg-fg/[0.04] px-2 font-display text-sm font-semibold text-ink; }
     .dist-col { @apply flex min-w-0 flex-1 flex-col items-center gap-1.5 rounded-lg pt-1 text-center transition; }
-    .dist-col .bar { @apply w-full max-w-9 rounded-t-md bg-neon/25 transition; }
-    .dist-col[aria-pressed='true'] .bar { @apply bg-neon; }
+    .dist-col .bar { @apply w-full max-w-9 rounded-t-md transition; background: linear-gradient(180deg, color-mix(in oklab, var(--c-neon) 42%, transparent), color-mix(in oklab, var(--c-neon) 14%, transparent)); }
+    .dist-col[aria-pressed='true'] .bar { background: linear-gradient(180deg, var(--c-neon), color-mix(in oklab, var(--c-neon) 55%, var(--c-neon-deep))); box-shadow: 0 0 16px -4px color-mix(in oklab, var(--c-neon) var(--c-glow-a), transparent); }
     .dist-col[aria-pressed='true'] .tick { @apply text-neon; }
 
     /* Kerangka saat memuat ulang hasil saringan */
@@ -417,12 +441,12 @@ html { --c-page: var(--c-pit); }
 .radar-ring:nth-child(2) { animation-delay: .8s; }
 .radar-ring:nth-child(3) { animation-delay: 1.6s; }
 @keyframes radar { 0% { transform: scale(.35); opacity: .7; } 100% { transform: scale(1.25); opacity: 0; } }
-.area-vertex { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9999px; background: var(--c-pit); border: 2px solid var(--c-neon); color: var(--c-neon); font: 700 11px/1 'Chakra Petch', sans-serif; box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-neon) 22%, transparent); }
+.area-vertex { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 9999px; background: var(--c-pit); border: 2px solid var(--c-neon); color: var(--c-neon); font: 700 11px/1 'Saira Variable', sans-serif; box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-neon) 22%, transparent); }
 .leaflet-container.leaflet-container { background: var(--c-bench); font-family: inherit; }
-.leaflet-tooltip.area-label { background: rgb(3 6 13 / .78); border: 1px solid rgb(255 255 255 / .15); color: #eef3fb; font: 600 11px/1.2 'Chakra Petch', sans-serif; padding: 2px 6px; box-shadow: none; border-radius: 6px; }
+.leaflet-tooltip.area-label { background: rgb(2 10 7 / .78); border: 1px solid rgb(239 252 245 / .15); color: #e7f4ed; font: 600 11px/1.2 'Saira Variable', sans-serif; padding: 2px 6px; box-shadow: none; border-radius: 6px; }
 .leaflet-tooltip.area-label::before { display: none; }
-.leaflet-control-attribution { background: rgb(3 6 13 / .7) !important; color: #a8b3c9 !important; font-size: 10px; }
-.leaflet-control-attribution a { color: #a8b3c9 !important; }
+.leaflet-control-attribution { background: rgb(2 10 7 / .7) !important; color: #a9bfb3 !important; font-size: 10px; }
+.leaflet-control-attribution a { color: #a9bfb3 !important; }
 .leaflet-bar a { background: var(--c-bench) !important; color: var(--c-ink) !important; border-color: color-mix(in oklab, var(--c-fg) 10%, transparent) !important; }
 @media (prefers-reduced-motion: reduce) { .radar-ring { animation: none; opacity: .3; } }
 
@@ -472,6 +496,12 @@ html { --c-page: var(--c-pit); }
 .score-ring { animation: score-ring 1.4s var(--ease-snap) both; }
 @media (hover: hover) {
     .size-opt:hover:not(:has(input:checked)) { @apply border-fg/25 text-ink; }
-    .dist-col:hover .bar { @apply bg-neon/45; }
+    .dist-col:hover .bar { filter: brightness(1.35); }
 }
 @media (prefers-reduced-motion: reduce) { .exam-card-glow::after, .q-in-r, .q-in-l, .timer-alarm, .score-ring, .advance-bar { animation: none !important; } }
+
+/* Saira melebar sudah tegas: tebal 700 terasa berat → judul & angka sedikit dilembutkan agar elegan */
+@layer utilities {
+    .font-display.font-bold { font-weight: 640; }
+    .font-display.font-semibold { font-weight: 580; }
+}
